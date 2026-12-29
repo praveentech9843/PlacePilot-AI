@@ -10,6 +10,11 @@ export type Profile = {
 }
 
 const errors: Record<string, string> = {
+  drive_unavailable: 'This version is unavailable. Refresh the catalogue to see the latest information.',
+  invalid_target: 'Choose a goal listed for this drive.',
+  invalid_skill: 'Choose a skill from your profile.',
+  already_reported: 'You have already reported this claim.',
+  invalid_claim: 'Check the claim and description.',
   invalid_credentials: 'The email or password is incorrect.',
   email_unavailable: 'This email is registered. Sign in to continue.',
   unauthorized: 'Your session expired. Please sign in again.',
@@ -62,6 +67,27 @@ export const accounts = {
     }
   },
   save: (profile: Profile, token: string) => request<Profile>('/profile', 'PUT', profile, token),
+}
+
+export type Claim = { code: string; statement: string; locator: string; minutes: number | null }
+export type Drive = {
+  campaign: string; version: number; company: string; name: string; title: string
+  cohort: string; location: string; publisher: string; url: string; reviewed_on: string
+  goals: string[]; claims: Claim[]
+}
+export type Choice = { campaign: string; version: number; goal: string; skill_focus: string | null }
+export type Issue = { campaign: string; version: number; claim: string; status: 'open' | 'resolved' }
+export type Catalogue = {
+  drives: Drive[]
+  selection: (Choice & { available: boolean }) | null
+  issues: Issue[]
+}
+
+export const catalogue = {
+  read: () => request<Catalogue>('/catalogue'),
+  save: (choice: Choice, token: string) => request<Choice>('/target', 'PUT', choice, token),
+  report: (data: { campaign: string; version: number; claim: string; description: string }, token: string) =>
+    request<Issue>('/source-issues', 'POST', data, token),
 }
 
 export async function checkReadiness(signal: AbortSignal): Promise<ServiceStatus> {

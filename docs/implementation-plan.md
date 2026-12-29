@@ -1,6 +1,6 @@
 # Phase-wise implementation plan
 
-**Current boundary — Phase 2B only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
+**Current boundary — Phase 3 only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
 
 ## Phase 0 — Product definition
 
@@ -112,7 +112,6 @@ Phases indicate primary delivery and significant follow-up work. Quality require
 | Decide before | Question | Proposed starting point |
 | --- | --- | --- |
 | Phase 2 | Which mail service, age scope, data retention and deletion windows apply? | Use server-managed sessions. Resolve the remaining policies before collecting real student data. Keep AI consent off by default. |
-| Phase 3 | Which campaign version should be published? | Recheck the historical All India NQT profile. Support Ninja, Digital and Prime as preparation goals. |
 | Phase 4 | Who reviews content and rights? What item counts, difficulty mix, rubric, evidence minimum, accommodations, coding languages and execution service are appropriate? | Use reviewed original or licensed practice material. Keep all unsupported employer details unknown. |
 | Phase 7 | Which AI provider, budget, region and conversation retention policy are acceptable? | Use a replaceable provider and minimal context. Preserve a full non-AI preparation path. |
 | Phase 9 | What pilot size, deployment environment, service targets and support ownership apply? | Confirm capacity and operational budgets with the pilot owner before release testing. |

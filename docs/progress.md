@@ -1,4 +1,15 @@
-# Phase 2B verification record
+# Phase 3 verification record
+
+The verified Phase 2B checkpoint was `6ebd801e63b60e727877ad96338974af9302848c`. Phase 3 adds the [TCS catalogue](catalogue.md), persistent goal selection with optional skill focus, source links and private reports. The dashboard now displays the saved goal and links to the historical drive. Assessments remain unavailable.
+
+| Check | Result |
+| --- | --- |
+| `python -m pytest -q --tb=short` | 25 passed including provenance, withdrawal, private reports, invalid combinations, ownership, session security and migration recovery |
+| Web tests, lint, typecheck and build | 12 passed. ESLint, TypeScript and Vite passed. |
+| `python -m tests.browser_flow` | Edge verified registration, profile, Ninja selection, reload, private report, Digital change, sign-in and mobile Prime change. Zero axe violations across 15 views and states. No horizontal overflow at tested widths. Desktop and mobile captures reviewed locally. |
+| PostgreSQL and Alembic | Both databases reached `0003_catalogue`. Schema check passed. Application database contains one company, campaign, drive and source, three goals and 12 claims. One existing user, one profile and two sessions were preserved. Zero fixture identifiers, selections or issues. Test database empty after cleanup. |
+
+## Phase 2B verification record
 
 The Phase 2A checkpoint reached GitHub main at [9378122](https://github.com/praveentech9843/PlacePilot-AI/commit/9378122c882dc8ed14f9eca0a2c93425a909784d) before the interface changes.
 

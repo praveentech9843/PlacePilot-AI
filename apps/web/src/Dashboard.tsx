@@ -1,8 +1,9 @@
 import { useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { ArrowRight, Calendar, ChartNoAxesColumnIncreasing, ChevronRight, House, Landmark,
   LockKeyhole, LogOut, Menu, Sparkles, UserRound, UsersRound, X } from 'lucide-react'
 import type { Identity, Profile } from './api'
+import { Drives, useCatalogue } from './Drives'
 
 export function Brand() {
   return <div className="brand">
@@ -14,15 +15,17 @@ export function Brand() {
   </div>
 }
 
-function Navigation({ close }: { close?: () => void }) {
+function Navigation({ close, saved }: { close?: () => void; saved: boolean }) {
+  const home = useLocation().pathname === '/dashboard'
   return <nav aria-label="Student">
-    <Link to="/dashboard" aria-current="page" onClick={() => { close?.(); window.scrollTo(0, 0) }}>
+    <Link to="/dashboard" aria-current={home ? 'page' : undefined} onClick={() => { close?.(); window.scrollTo(0, 0) }}>
       <House />Home
     </Link>
-    <a href="#drives" onClick={close}><Landmark />Company drives</a>
-    <span aria-disabled="true"><Calendar />My drive<LockKeyhole aria-label="Unavailable" /></span>
-    <a href="#mentor" onClick={close}><UsersRound />Mentor</a>
-    <a href="#progress" onClick={close}><ChartNoAxesColumnIncreasing />Progress</a>
+    <Link to="/drives" aria-current={!home ? 'page' : undefined} onClick={close}><Landmark />Company drives</Link>
+    {saved ? <Link to="/drives" onClick={close}><Calendar />My drive</Link>
+      : <span aria-disabled="true"><Calendar />My drive<LockKeyhole aria-label="Unavailable" /></span>}
+    <a href="/dashboard#mentor" onClick={close}><UsersRound />Mentor</a>
+    <a href="/dashboard#progress" onClick={close}><ChartNoAxesColumnIncreasing />Progress</a>
     <Link to="/profile" onClick={close}><UserRound />Profile</Link>
     <Link to="/logout" onClick={close}><LogOut />Sign out</Link>
   </nav>
@@ -44,43 +47,47 @@ function Books() {
   </svg>
 }
 
-export function Dashboard({ user, profile }: { user: Identity; profile: Profile }) {
+export function Dashboard({ user, profile, onError }: {
+  user: Identity; profile: Profile; onError: (error: unknown) => void
+}) {
+  const home = useLocation().pathname === '/dashboard'
+  const state = useCatalogue(onError)
+  const saved = state.data?.selection
+  const active = Boolean(saved?.available)
   const drawer = useRef<HTMLDialogElement>(null)
   const overview = useRef<HTMLDialogElement>(null)
   const openGuide = () => overview.current?.showModal()
   return <div className="workspace">
-    <aside className="rail"><Brand /><Navigation /></aside>
+    <aside className="rail"><Brand /><Navigation saved={active} /></aside>
     <dialog className="drawer" ref={drawer} aria-label="Navigation">
       <button className="close" aria-label="Close navigation" onClick={() => drawer.current?.close()}><X /></button>
-      <Brand /><Navigation close={() => drawer.current?.close()} />
+      <Brand /><Navigation saved={active} close={() => drawer.current?.close()} />
     </dialog>
     <main className="dashboard">
       <header className="topbar">
         <button className="menu" aria-label="Open navigation" onClick={() => drawer.current?.showModal()}><Menu /></button>
         <Brand />
-        <span className="crumb"><House /><ChevronRight />Your preparation</span>
+        <span className="crumb"><House /><ChevronRight />{home ? 'Your preparation' : 'Company drives'}</span>
         <span className="greeting">Welcome, {user.full_name.split(' ')[0]}<span> · Class of {profile.graduation_year}</span></span>
-        <button className="btn" onClick={openGuide}>Drive guide <ArrowRight /></button>
+        {home ? <Link className="btn" to="/drives">View drive <ArrowRight /></Link>
+          : <Link className="btn" to="/dashboard">Home <ArrowRight /></Link>}
       </header>
+      {!home ? <Drives state={state} user={user} profile={profile} onError={onError} /> : <>
       <p className="eyebrow">Your placement journey</p>
       <section className="hero">
         <h1 tabIndex={-1}>Your next<br />opportunity<br />starts here.</h1>
         <p>Prepare for your target company, one round at a time.</p>
-        <a className="btn gold" href="#drives">Explore drives</a>
+        <Link className="btn gold" to="/drives">{active ? 'Change your target' : 'Choose your target'}</Link>
       </section>
       <div className="cards">
         <section className="drives card" id="drives" tabIndex={-1}>
           <h2>Explore company drives</h2>
-          <div className="drive-title"><Landmark /><h3>Company and role selection</h3></div>
-          <p>There are no drives available yet. When the catalogue opens, choose a company and role to see the rounds you’ll practise.</p>
-          <div className="drive-footer">
-            <span><LockKeyhole />Target selection unavailable</span>
-            <button onClick={openGuide}>How drives work <ArrowRight /></button>
-          </div>
+          <Drives state={state} user={user} profile={profile} onError={onError} compact />
         </section>
         <section className="journey card">
           <h2>Your placement journey</h2>
-          <ol><li>Select a target</li><li>Simulate the drive</li><li>Prepare with your mentor</li><li>Reassess on fresh material</li></ol>
+          <ol><li>{active ? 'Target saved' : 'Select a target'}</li><li>Simulate the drive</li><li>Prepare with your mentor</li><li>Reassess on fresh material</li></ol>
+          <button className="guide-link" onClick={openGuide}>How drives work</button>
         </section>
         <section className="progress card" id="progress" tabIndex={-1}>
           <h2>Your progress</h2>
@@ -90,11 +97,12 @@ export function Dashboard({ user, profile }: { user: Identity; profile: Profile 
           <Sparkles /><div><h2>Your personal mentor</h2><p>Available after assessment</p></div>
         </section>
       </div>
+      </>}
     </main>
     <dialog className="guide" ref={overview} aria-labelledby="guide-title">
       <button className="close" aria-label="Close guide" onClick={() => overview.current?.close()}><X /></button>
       <p className="eyebrow">Drive guide</p><h2 id="guide-title">How drives work</h2>
-      <p>Company drives are coming soon. Here’s how you’ll prepare.</p>
+      <p>Choose a preparation goal. Practice assessments will become available after content and evaluation review.</p>
       <ol>
         <li><strong>Choose a company and role.</strong> Review the drive structure and the sources behind it.</li>
         <li><strong>Simulate each round.</strong> See which answers and timing patterns explain where you struggled.</li>

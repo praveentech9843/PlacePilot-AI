@@ -6,7 +6,7 @@ Screen IDs describe user-facing views. Related views may share a route or use an
 
 The [approved dashboard image](design/dashboard.png) and [design system](design/README.md) guide the student UI. The Phase 1 status shell is available at `/status`.
 
-Phase 2B provides `/login`, `/register`, `/onboarding`, `/profile`, `/logout` and `/dashboard`. The drive guide explains the intended preparation loop. The company, mentor and progress links lead to their availability messages. The following inventory includes future phases.
+Phase 2B provides `/login`, `/register`, `/onboarding`, `/profile`, `/logout` and `/dashboard`. Phase 3 adds protected `/drives` for selection, sources and private reports. The drive guide explains the preparation loop. Mentor and progress links lead to availability messages. The following inventory includes future phases.
 
 In Phase 5, S07 explains strict drive and flexible learning modes. S08–S10 show applicable warnings and recovery actions. S20 provides a way to report an interruption.
 
@@ -14,7 +14,7 @@ Public navigation offers an introduction, sources and account access. After sign
 
 | ID and view | Required information | Primary action and next view | Alternate state or recovery |
 | --- | --- | --- | --- |
-| S01 Introduction | Purpose, independent practice notice, historical campaign scope, privacy link | Register at S02 or sign in at S03 | Inspect sources at S06 without an account |
+| S01 Introduction | Purpose, independent practice notice, historical campaign scope, privacy link | Register at S02 or sign in at S03 | Sign in to inspect the catalogue at S06 |
 | S02 Registration | Minimum account fields, validation, data-use notice | Create account, complete any required verification, continue to S04 | Explain corrective steps and offer sign-in or recovery |
 | S03 Access and account | Signed-out login and recovery, signed-in preferences, sessions, AI consent, export and deletion | Sign in to S04 or manage own account | Handle expired links and sessions. Confirm deletion and explain consequences |
 | S04 Home | Selected target, next action, genuine recent activity and plan state | Continue the highest-priority action from the workflow | First visit leads to S05. Distinguish no activity from unavailable data |

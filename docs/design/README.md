@@ -7,7 +7,7 @@ The [approved dashboard](dashboard.png) is the visual reference. The React dashb
 - On desktop, reserve roughly one sixth of the page for a fixed navigation rail with an ivory-to-campus transition. Place the preparation header above the eyebrow and wide photographic hero. Use a wider left column for drives and progress, with the journey and mentor on the right.
 - At 1150 px and below, use a modal navigation drawer. At 850 px and below, put the journey and mentor together between the full-width drives and progress cards. At 640 px and below, use one column with the photo below the hero copy.
 - Account screens pair the study photograph with a labeled form. Narrow layouts place the photo above the form. Keep inputs at 16 px and preserve visible focus, native form validation, meaningful errors and keyboard dismissal of dialogs.
-- Use a real name and graduation year from the active account. The guide explains future preparation steps. Until the catalogue is available, show an availability message in place of the example employer and targets. Keep assessment history and mentorship empty until their services exist.
+- Use a real name and graduation year from the active account. The guide explains future preparation steps. Render the reviewed company and goals from the catalogue, mark the saved choice and show availability when a version is withdrawn. Keep assessment history and mentorship empty until their services exist.
 
 ## Visual tokens
 

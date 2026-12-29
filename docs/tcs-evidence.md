@@ -1,6 +1,6 @@
 # TCS evidence register
 
-**Reviewed 29 December 2026.** The first proposed reference is the closed All India NQT hiring event for the 2024, 2025 and 2026 graduating batches. This is a historical snapshot for practice. A new drive needs its own review.
+**Revalidated 29 December 2026.** The [published version 1](catalogue.md) covers the closed All India NQT hiring event for the 2024, 2025 and 2026 graduating batches. This is a historical snapshot for practice. A new drive needs its own review.
 
 ## Primary sources
 
@@ -23,7 +23,7 @@
 ## PlacePilot decisions derived from the evidence
 
 - Display the campaign, batches, historical status, source link and review date beside the target. Registration in PlacePilot opens a practice account only. Collect no employer login, application number or academic documents.
-- Ninja, Digital and Prime are **student preparation targets**. Prioritize one complete target first, provisionally Ninja. This delivery order and any progression policy belong to PlacePilot. Keep an optional skill focus distinct from the goal. No promise of a specific role, interview or offer. Do not mix in Ignite or standalone test products.
+- Ninja, Digital and Prime are **student preparation targets**. Prioritize Ninja for the first complete simulation. This delivery order and any progression policy belong to PlacePilot. Keep an optional skill focus distinct from the goal. No promise of a specific role, interview or offer. Do not mix in Ignite or standalone test products.
 - Use both parts in a full simulation, with the A3 timing split. Explain the A4 wording difference. This is our choice for a consistent exercise. Label browser delivery, navigation, autosave, grading and any adjusted timing as PlacePilot rules.
 - Treat the integrated test as one stage with two reportable parts. Offer optional skill-focused interview reflection as a separate learning activity. Do not invent an official order of technical, managerial or HR rounds.
 - Leave question counts, particular past questions, marking rules, programming languages, interview rubrics, selection probabilities and hiring cutoffs unspecified unless separately verified for this event. Never convert academic requirements into practice pass marks.

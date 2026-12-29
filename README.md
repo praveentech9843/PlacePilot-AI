@@ -2,11 +2,11 @@
 
 PlacePilot AI will help students practice a specific company's placement drive, understand where they struggled, and check whether targeted preparation helped on fresh material.
 
-**Phase 2B** connects registration, sign-in, onboarding, profile editing and logout to the FastAPI account backend. The responsive dashboard greets the signed-in student and explains the placement journey. The company catalogue, simulations, mentoring and measured progress are future phases.
+**Phase 3** connects the dashboard to the reviewed TCS catalogue. Students can inspect the historical campaign, choose Ninja, Digital or Prime, save a skill focus, change their target and report source issues. Simulations, mentoring and measured progress are future phases.
 
 Follow the [setup guide](docs/setup.md), then open [PlacePilot AI](http://127.0.0.1:5173). Create an account and complete the profile to enter the dashboard. The [service check](http://127.0.0.1:5173/status) remains available independently.
 
-Verification passed with 20 backend tests, 11 frontend tests, lint, TypeScript, the production build and an isolated Edge journey. Both databases contained zero users, profiles and sessions after cleanup. See the [verification record](docs/progress.md) and [design system](docs/design/README.md).
+Verification passed with 25 backend tests, 12 frontend tests, lint, TypeScript, the production build and an isolated Edge journey. See the [verification record](docs/progress.md), [catalogue and publication guide](docs/catalogue.md) and [design system](docs/design/README.md).
 
 ## Reading guide
 

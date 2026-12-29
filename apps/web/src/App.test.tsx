@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { App } from './App'
-import { accounts } from './api'
+import { accounts, catalogue } from './api'
 
 const request = vi.fn()
 function failure(status: number, code: string) {
@@ -70,4 +70,17 @@ it('sends CSRF only in the logout header and surfaces a rejection', async () => 
   expect(path).toBe('/api/v1/auth/logout')
   expect(options.headers.get('X-CSRF-Token')).toBe(csrf)
   expect(options.body).toBeUndefined()
+})
+
+it('reports an unavailable drive without retrying a rejected target write', async () => {
+  request.mockResolvedValueOnce(failure(409, 'drive_unavailable'))
+  const csrf = crypto.randomUUID()
+  await expect(catalogue.save({
+    campaign: 'tcs-india-nqt-2026', version: 1, goal: 'Ninja', skill_focus: null,
+  }, csrf)).rejects.toMatchObject({ code: 'drive_unavailable' })
+  expect(request).toHaveBeenCalledTimes(1)
+  const [path, options] = request.mock.calls[0]
+  expect(path).toBe('/api/v1/target')
+  expect(options.headers.get('X-CSRF-Token')).toBe(csrf)
+  expect(options.credentials).toBe('same-origin')
 })

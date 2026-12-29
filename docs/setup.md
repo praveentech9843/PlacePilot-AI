@@ -25,6 +25,8 @@ In the first terminal, start PostgreSQL, apply the migration explicitly and run 
 docker compose up -d --wait db
 Set-Location apps/api
 .\.venv\Scripts\python.exe -m alembic upgrade head
+# First installation only, after checking the reviewed release
+.\.venv\Scripts\python.exe -m app.publication publish
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -61,7 +63,7 @@ Set-Location apps/api
 .\.venv\Scripts\python.exe -m tests.browser_flow
 ```
 
-The integration suite uses the isolated test database. The migration test checks that it contains no users, downgrades from `0002_accounts` to `0001_baseline` and upgrades again. Use a disposable test environment. Run the browser test after pytest and the web build. It checks the PostgreSQL identity, starts a dedicated API on 8012 and Vite preview on 5175, exercises Edge, writes local captures to `.artifacts/` and removes the temporary principal. Keep these two ports free. Restart the API after changing revisions so it loads the expected heads. A missing revision returns `migration_mismatch`. A failed database connection returns `database_unavailable`. Both use HTTP 503 and a request ID.
+The integration suite uses the isolated test database. The migration test checks that it contains no users or companies, downgrades from `0003_catalogue` to `0001_baseline` and upgrades again. Use a disposable test environment. Run the browser test after pytest and the web build. It checks the PostgreSQL identity, starts a dedicated API on 8012 and Vite preview on 5175, exercises Edge, writes local captures to `.artifacts/` and removes the temporary principal and test catalogue. Keep these two ports free. Restart the API after changing revisions so it loads the expected heads. A missing revision returns `migration_mismatch`. A failed database connection returns `database_unavailable`. Both use HTTP 503 and a request ID.
 
 For Phase 2A, see the [account API](accounts.md) for cookie and origin settings. Existing local environments use the new defaults automatically. Run `uv sync --project apps/api --locked --python 3.12` from the root before starting the API, then run the explicit migration for each database as shown above.
 

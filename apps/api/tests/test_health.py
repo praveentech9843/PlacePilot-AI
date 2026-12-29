@@ -10,6 +10,7 @@ from sqlalchemy.exc import OperationalError
 
 from app import main
 from app.database import database_engine
+from app.models import Base
 
 
 @pytest.fixture
@@ -48,11 +49,10 @@ def test_test_database_migrations_and_recovery(client):
     config.cmd_opts = Namespace(x=["target=test"])
     command.upgrade(config, "head")
     assert client.get("/health/ready").json() == {"status": "ready"}
-    assert set(inspect(engine).get_table_names()) == {
-        "alembic_version", "users", "sessions", "student_profiles"
-    }
+    assert set(inspect(engine).get_table_names()) == {"alembic_version", *Base.metadata.tables}
     with engine.connect() as connection:
         assert connection.scalar(text("SELECT count(*) FROM users")) == 0
+        assert connection.scalar(text("SELECT count(*) FROM companies")) == 0
     try:
         command.downgrade(config, "0001_baseline")
         assert inspect(engine).get_table_names() == ["alembic_version"]

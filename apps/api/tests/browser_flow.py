@@ -7,11 +7,13 @@ import time
 from uuid import uuid4
 
 import uvicorn
-from sqlalchemy import delete, text
+from sqlalchemy import delete, select, text
+from sqlalchemy.orm import Session
 
 from app import main
 from app.database import API_DIR, database_engine
-from app.models import User
+from app.models import Campaign, Claim, Company, Drive, Source, Target, User
+from app.publication import CAMPAIGN, VERSION, publish
 
 
 def run():
@@ -27,6 +29,12 @@ def run():
     server = uvicorn.Server(uvicorn.Config(main.app, log_level="warning"))
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 8012))
+        with Session(engine) as db, db.begin():
+            if db.scalar(select(Company.code).limit(1)):
+                raise RuntimeError("Browser test requires an empty test catalogue")
+            publish(db)
+            db.flush()
+            source_id = db.get(Drive, (CAMPAIGN, VERSION)).source_id
         worker = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
         worker.start()
         try:
@@ -45,6 +53,12 @@ def run():
             worker.join(timeout=10)
             with engine.begin() as connection:
                 connection.execute(delete(User).where(User.email == email))
+                connection.execute(delete(Target).where(Target.campaign == CAMPAIGN, Target.version == VERSION))
+                connection.execute(delete(Drive).where(Drive.source_id == source_id))
+                connection.execute(delete(Claim).where(Claim.source_id == source_id))
+                connection.execute(delete(Source).where(Source.id == source_id))
+                connection.execute(delete(Campaign).where(Campaign.code == CAMPAIGN))
+                connection.execute(delete(Company).where(Company.code == "TCS"))
             engine.dispose()
 
 

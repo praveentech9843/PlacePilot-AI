@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { accounts, ApiError, type Identity, type Profile } from './api'
 import { AccountForm, ProfileForm, SignOut } from './Forms'
@@ -14,6 +14,7 @@ export function App() {
       '/register': 'Create account', '/login': 'Sign in', '/profile': 'Profile',
       '/onboarding': 'Complete your profile', '/logout': 'Sign out',
       '/dashboard': 'Your preparation', '/status': 'Service status',
+      '/drives': 'Company drives',
     }
     document.title = (titles[pathname] ?? 'Home') + ' | PlacePilot AI'
     window.scrollTo(0, 0)
@@ -46,16 +47,16 @@ function StudentApp() {
     return () => { active = false }
   }, [retry])
 
-  function endSession(message: string) {
+  const endSession = useCallback((message: string) => {
     setSession(null)
     setNotice(message)
     navigate('/login', { replace: true })
-  }
+  }, [navigate])
 
-  function privateError(error: unknown) {
+  const privateError = useCallback((error: unknown) => {
     if (error instanceof ApiError && error.status === 401) endSession(error.message)
     else throw error
-  }
+  }, [endSession])
 
   useEffect(() => {
     if (!session) return
@@ -136,7 +137,8 @@ function StudentApp() {
       <Route path="/logout" element={<SignOut logout={logout} home={home} />} />
       <Route path={profile ? '/profile' : '/onboarding'}
         element={<ProfileForm user={user} profile={profile} save={save} />} />
-      {profile && <Route path="/dashboard" element={<Dashboard user={user} profile={profile} />} />}
+      {profile && <Route path="/dashboard" element={<Dashboard user={user} profile={profile} onError={privateError} />} />}
+      {profile && <Route path="/drives" element={<Dashboard user={user} profile={profile} onError={privateError} />} />}
       <Route path="*" element={<Navigate replace to={home} />} />
     </Routes>
   )

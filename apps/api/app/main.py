@@ -10,6 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
 from app.auth import AttemptLimiter
+from app.catalogue import router as catalogue_router
 from app.database import Settings, database_engine, expected_heads
 from app.errors import ApiError, Error, error
 from app.routes import router
@@ -33,6 +34,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="PlacePilot AI", lifespan=lifespan, debug=False)
 app.include_router(router)
+app.include_router(catalogue_router)
 
 
 @app.middleware("http")

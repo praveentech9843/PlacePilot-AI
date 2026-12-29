@@ -42,7 +42,7 @@ Phase 1 implements the two health endpoints. Phase 2A implements the [account an
 | --- | --- |
 | `GET /health/live`, `GET /health/ready` | Distinguish a running process from a usable database and expected migration revision. Return minimal status. |
 | `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/me`, `/profile` | Server-managed sessions and owner-only access. Recovery, consent and privacy requests remain future work. |
-| `/campaigns`, `/sources`, `/targets` | Return reviewed public metadata, claim locators and authorized target choices. Never expose private keys or unreleased items. |
+| `/catalogue`, `/target`, `/source-issues` | Phase 3 provides authenticated browsing, owner-only target selection and private source reports. See the [contract](catalogue.md). |
 | `/attempts`, `/attempts/{id}/responses`, `/attempts/{id}/sections` | Preflight, start, fetch open state, save with revision, lock section, abandon or submit. Bind server time, attempt revision and deadline to responses. |
 | `/results`, `/findings`, `/reflections`, `/issues` | Retrieve current status and evidence, save personal notes, dispute and follow reviewed corrections. |
 | `/mentor`, `/plans`, `/practice`, `/progress` | Consent-checked guidance, accepted plan changes, task events, history and eligible comparisons. A fresh check uses the attempts contract with a baseline reference. |
