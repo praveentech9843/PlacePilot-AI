@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #faf7ee;
+  --color-forest: #143c30;
+  --color-champagne: #c7a363;
+  --font-display: Georgia, "Times New Roman", serif;
+}

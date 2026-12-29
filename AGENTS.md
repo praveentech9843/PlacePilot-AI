@@ -1,0 +1,31 @@
+# PlacePilot AI working agreement
+
+## Scope and authority
+
+- This is a fresh, independent project. Work only inside the selected PlacePilot AI project root. Leave the old placement project untouched. Do not import its code, data, configuration, Git history or secrets.
+- Follow the user's current scope. The [roadmap](docs/implementation-plan.md) describes future work and grants no permission to begin it. Never advance phases automatically. Stop at the requested boundary and report the result.
+- Phase 2A covers student authentication and the profile backend. Each explicit phase request authorizes only its stated scope.
+- Follow the [account API contract](docs/accounts.md). Use revocable server sessions, Argon2id, exact origin checks and session-bound CSRF protection. Keep credentials out of browser storage. Resolve ownership from the authenticated session. Use only the dedicated test database for synthetic fixtures.
+- Read the [requirements](docs/product-requirements.md), relevant design documents and applicable acceptance criteria before changing the project. Distinguish user requirements from proposed defaults. Document material changes and unresolved decisions.
+
+## Permanent product requirements
+
+- Preserve the approved PlacePilot AI dashboard image as the authoritative visual reference. It will be supplied during UI implementation. Follow its sidebar, hero, company and role selection, placement journey, mentor and progress layout. Use warm ivory, deep forest green, champagne gold, premium editorial typography and cinematic imagery. Do not substitute another dashboard.
+- Ninja, Digital and Prime are TCS preparation targets. Prioritize one complete target first, provisionally Ninja. Preserve the sourced integrated NQT structure and distinguish employer rules from platform practice and progression.
+- Implement integrity features in Phase 5. Support strict placement drives and flexible learning. Monitor fullscreen and tab visibility in strict mode, with configurable warnings and activity records. Tab switching or network interruptions alone must never trigger an automatic cheating label.
+- Enforce server-side timing and scoring, a single active assessment session per student, randomized eligible items and applicable option shuffling. Protect answer keys on the server.
+
+- Build a company-specific placement drive simulator and personal AI mentor. Start with TCS. Preserve the complete student journey from registration and login through company and role choice, simulation, round-wise review, failure diagnosis, personal mentoring, focused practice, fresh reassessment and continuous progress tracking.
+- Use genuine primary recruitment sources. Record the publisher, URL, drive, cohort, location, section, check date and claim scope. Follow the [TCS evidence rules](docs/tcs-evidence.md). Recheck before publishing or changing a drive. Flag conflicts and withhold unsupported claims.
+- Never fabricate previous-year questions, hiring cutoffs, student records, scores or assessment results. This applies to docs, tests, seeds, demos, screenshots, analytics and model output. Use empty states, anonymous test inputs and results computed by running the actual rules. Never populate a student history for display.
+- Distinguish employer facts, PlacePilot practice rules, student self-reports and AI suggestions. Require review and usage rights for content. Never pass an original or sample question off as a past exam item. Never predict selection, impersonate a recruiter or claim affiliation.
+- Compute evaluations deterministically on the server from submitted evidence and versioned rules. Preserve the attempt's source, item and rubric versions. Missing evidence stays unknown. A service failure is never a student failure.
+- Make every diagnosis traceable to observations. AI may coach with permission. It cannot grade, change records, invent facts or see live assessment content. Provide a non-AI path. Reassessment requires unseen material. Compare only compatible attempts.
+
+## Development constraints
+
+- Use React, TypeScript, Vite and Tailwind CSS in `apps/web`. Use Python, FastAPI, Pydantic, SQLAlchemy 2.x and Alembic in `apps/api`. Use a dedicated PostgreSQL Compose service and isolated test database. Check ports and container ownership before startup. Keep company rules in versioned data, separate from presentation and reusable domain logic.
+- Keep credentials out of the repository, client bundles and logs. Minimize personal data. Enforce ownership server-side. Never run student code in the application process or on the development host. Require a reviewed isolated runner before enabling code execution.
+- Preserve keyboard access, visible focus, clear status messages, responsiveness and honest empty, pending and error states. Do not hide a missing feature behind simulated success.
+- Keep changes focused. Respect existing user edits. Avoid destructive operations, external publishing and unrelated refactors. Do not add infrastructure for speculative phases.
+- Verify the requested phase against its exit criteria. For documentation, check links, consistency and source scope. For implementation, add relevant tests and run available checks, including migration checks when applicable. Report changed files, decisions, checks, limitations and open questions. Never claim an unrun check passed.

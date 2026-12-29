@@ -1,0 +1,36 @@
+name: placepilot-ai
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: placepilot
+      POSTGRES_USER: placepilot
+      POSTGRES_PASSWORD: ${PLACEPILOT_DB_PASSWORD:?Run python scripts/init-env.py}
+    ports:
+      - "127.0.0.1:${PLACEPILOT_DB_PORT:-55434}:5432"
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "placepilot", "-d", "placepilot"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  test-db:
+    profiles: [test]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: placepilot_test
+      POSTGRES_USER: placepilot_test
+      POSTGRES_PASSWORD: ${PLACEPILOT_TEST_DB_PASSWORD:?Run python scripts/init-env.py}
+    ports:
+      - "127.0.0.1:${PLACEPILOT_TEST_DB_PORT:-55435}:5432"
+    volumes:
+      - test-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "placepilot_test", "-d", "placepilot_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  data:
+  test-data:

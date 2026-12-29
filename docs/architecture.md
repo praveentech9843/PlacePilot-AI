@@ -1,0 +1,69 @@
+# Proposed system architecture
+
+Use a React single-page application and one modular FastAPI backend. A shared PostgreSQL transaction can protect answer saves, submissions and content allocation. Keep grading jobs and provider calls outside the request that records a submission. Add workers only in the phases that need them.
+
+## Component boundaries
+
+```mermaid
+flowchart TD
+    Student[Student browser] --> Web[React + TypeScript / Vite + Tailwind CSS]
+    Web -->|HTTPS JSON| API[Python / FastAPI]
+    API --> Domain[Identity, catalog, attempts, learning and review modules]
+    Domain --> Store[SQLAlchemy]
+    Store --> DB[(PostgreSQL)]
+    Migration[Alembic migration process] --> DB
+    Worker[Python job worker] -->|Claim jobs and persist results via SQLAlchemy| DB
+    Worker -->|Restricted execution requests| Runner[Isolated code runner]
+    Worker -->|Consented, minimized context| Mentor[AI provider adapter]
+    Review[Reviewed content revisions] --> Domain
+```
+
+The browser presents state and collects input. FastAPI validates requests, resolves ownership, enforces deadlines and exposes versioned contracts. PostgreSQL is authoritative for accepted work and derived records. The worker reuses the backend's domain rules. Only a separate isolated runner may execute student code. Model access is optional and server-side.
+
+## Module ownership and data relationships
+
+| Module | Owns | Invariants |
+| --- | --- | --- |
+| Identity | Account, session, preferences, consent decisions and data requests | An authenticated principal determines ownership. Keep contact data separate from learning evidence. |
+| Catalog | Company, campaign, role goal, skill, source revision, claim and drive version | One campaign can have several published versions. A version binds claims and an ordered stage, section and timing blueprint. A target references a goal within a campaign. |
+| Content | Item family, item version, rights, explanation, skill tags, difficulty, rubric and publication review | Only approved versions can be allocated. Separate visible prompts from private keys, grading checks and unseen variants. |
+| Simulation | Target selection, attempt, section window, allocated item, exposure, response revision and receipt | Each attempt pins an owner, target, drive version, mode, timing, form and rules. Reassessment also references its baseline. A response belongs to one allocated item. |
+| Evaluation | Grading job, evaluator revision, item outcome, part measure and result revision | Exactly one current result per attempt. Store the input revision and derivation for each measure. Supersede corrections explicitly. |
+| Learning | Finding, evidence link, reflection, mentor request, plan version, task and practice event | A finding links to observed evidence. A recommendation has an origin and requires acceptance before altering a plan. Track practice separately from assessment. |
+| Progress and review | History views, comparison, issue, correction and audit event | Rebuild views from current authorized records. Show invalidation reasons and exclude affected comparisons. Reviewers receive only the context needed for an issue. |
+
+Use opaque identifiers, UTC timestamps, foreign keys, uniqueness constraints and explicit lifecycle states. Published content and completed evidence are versioned. Retention and deletion apply to all linked private records, including derived views and queued jobs. Version history must not defeat approved erasure.
+
+## Proposed API surface
+
+Phase 1 implements the two health endpoints. Phase 2A implements the [account and profile contract](accounts.md). Vite proxies relative health and API requests to the loopback API. FastAPI checks the database's current revisions against the heads shipped with the application. The test database has its own credentials, port and volume.
+
+| Resource group | Operations and guarantees |
+| --- | --- |
+| `GET /health/live`, `GET /health/ready` | Distinguish a running process from a usable database and expected migration revision. Return minimal status. |
+| `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/me`, `/profile` | Server-managed sessions and owner-only access. Recovery, consent and privacy requests remain future work. |
+| `/campaigns`, `/sources`, `/targets` | Return reviewed public metadata, claim locators and authorized target choices. Never expose private keys or unreleased items. |
+| `/attempts`, `/attempts/{id}/responses`, `/attempts/{id}/sections` | Preflight, start, fetch open state, save with revision, lock section, abandon or submit. Bind server time, attempt revision and deadline to responses. |
+| `/results`, `/findings`, `/reflections`, `/issues` | Retrieve current status and evidence, save personal notes, dispute and follow reviewed corrections. |
+| `/mentor`, `/plans`, `/practice`, `/progress` | Consent-checked guidance, accepted plan changes, task events, history and eligible comparisons. A fresh check uses the attempts contract with a baseline reference. |
+
+All domain routes share the `/api/v1` prefix. Publish typed request and response schemas through FastAPI's OpenAPI contract. Use explicit error codes, safe messages, retry guidance and request IDs. Distinguish validation, missing access, stale state, unavailable inventory and provider failure. Paginate histories. Never trust a client-supplied owner, computed score or timestamp.
+
+## Critical operations
+
+Phase 5 adds server-side session exclusivity, randomized allocation and persisted option order. Record strict-mode fullscreen and visibility events as browser observations with configurable warnings. Treat interruptions as review context. Keep answer keys server-side and flexible learning separate from strict assessment.
+
+1. **Start.** Check ownership, published version, required services and timing option. In one transaction serialize starts for the student, reject conflicting active work, allocate an eligible complete form, record reservations and open the first section. Rechecking freshness here closes the gap after preflight. Record exposed families before serving content. A failed allocation rolls back as a unit.
+2. **Save and advance.** Resolve elapsed windows against server time before each mutation. Lock the current section and check its revision and deadline. Commit before acknowledgment. Reject stale or late edits with the current state. A background deadline check advances idle attempts using the same transition rules. Repeated operations with the same key and input return the previous outcome.
+3. **Submit and evaluate.** Freeze responses and insert a uniquely keyed grading job alongside the receipt in one transaction. A worker claims the job with an expiring lease. Use pinned keys and rubrics. Persist outcomes once per revision. Retry transient failures within a bounded policy, then surface an operational review. Never turn a timeout of the service into an incorrect answer.
+4. **Publish and correct.** Commit the result revision and invalidate affected history views together. Generate evidence-linked findings from current results. A correction points to its predecessor, withdraws obsolete findings and marks dependent plans for review. Rebuild comparisons before displaying a change.
+5. **Coach.** Check consent and ownership before dispatch and before showing a response. Pass only the selected goal, time preference, finalized evidence summaries and approved resource references. Exclude active questions, keys, contact details, raw code and other students. Treat student text as untrusted input. Validate references and allowed actions, reject unsupported output and offer the non-AI plan. A model has no direct database or grading access.
+6. **Reassess.** Exclude all previously exposed families across learning modes and outstanding reservations. Enforce the [comparison rules](student-workflow.md) independently at selection and reporting. A new attempt never mutates its baseline.
+
+## Operational design
+
+- Serve the frontend and API under one origin where practical. Separate local, test and deployed configuration. Keep secrets server-side. Review session protection, request forgery defenses, access checks, rate limits and deletion behavior before collecting account data.
+- Run schema changes through reviewed Alembic revisions with an explicit deploy step. Use PostgreSQL for integration tests. Rehearse upgrades and recovery on an isolated database before release. Avoid automatic schema creation on application startup.
+- Require a disposable, network-restricted execution environment with time, memory, output and filesystem bounds for submitted code. No application credentials or shared workspace mounts. Review the runner and test isolation before enabling coding. Block full drives if a required evaluator cannot run.
+- Record request IDs, save latency, pending job age, evaluator failures, content shortages and correction status. Exclude private payloads, tokens, prompts and source code from logs. Test restoration, job recovery and removal of deleted records after a restore.
+- Prefer a PostgreSQL job table for the initial workload. Revisit dedicated queues or additional services only with measured need. Hosting, load assumptions, provider selection and retention periods remain [open decisions](implementation-plan.md).
