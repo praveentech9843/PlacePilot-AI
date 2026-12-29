@@ -74,6 +74,10 @@ export type Drive = {
   campaign: string; version: number; company: string; name: string; title: string
   cohort: string; location: string; publisher: string; url: string; reviewed_on: string
   goals: string[]; claims: Claim[]
+  inventory: {
+    reviewed: number; published: number; assessment_families: number
+    learning_families: number; sections: Record<string, number>
+  }
 }
 export type Choice = { campaign: string; version: number; goal: string; skill_focus: string | null }
 export type Issue = { campaign: string; version: number; claim: string; status: 'open' | 'resolved' }

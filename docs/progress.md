@@ -1,4 +1,17 @@
-# Phase 3 verification record
+# Phase 4A verification record
+
+The Phase 3 checkpoint was `e075e8df1d1932680fc3afe865f490d3887c1278`. Phase 4A adds six private bank tables, operator review and publication commands, family availability checks and a drive summary. The [source review](question-bank.md) found no authorized question material. All six bank tables are empty. A baseline and matched reassessment lack material in all five sections.
+
+| Check | Result |
+| --- | --- |
+| `python -m pytest -q --tb=short` | 48 passed. Isolated technical markers tested provenance, rights, duplicate handling, private content, decisions, withdrawal and availability. |
+| `npm.cmd --prefix apps/web test` | 12 passed. Lint, TypeScript and production build passed. |
+| `python -m tests.browser_flow` | Edge passed desktop and mobile flows. Zero axe violations and zero horizontal overflow across 16 inspected views and states. Local captures include `inventory.png` and `mobile-drive.png`. |
+| Alembic and PostgreSQL | Both databases reached `0004_bank`. Schema check and isolated downgrade and upgrade passed. The application retained one user, one profile, two sessions, one selection and the reviewed catalogue. The test database was empty after cleanup. |
+| `python -m app.question_bank inventory --operator audit` | Zero imported, reviewed, published, rejected, withdrawn and unavailable stored questions. Zero assessment and learning families. |
+| `node scripts/check-web.mjs` | Both health endpoints returned 200. |
+
+## Phase 3 verification record
 
 The verified Phase 2B checkpoint was `6ebd801e63b60e727877ad96338974af9302848c`. Phase 3 adds the [TCS catalogue](catalogue.md), persistent goal selection with optional skill focus, source links and private reports. The dashboard now displays the saved goal and links to the historical drive. Assessments remain unavailable.
 

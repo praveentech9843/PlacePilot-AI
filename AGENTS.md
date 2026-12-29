@@ -4,7 +4,8 @@
 
 - This is a fresh, independent project. Work only inside the selected PlacePilot AI project root. Leave the old placement project untouched. Do not import its code, data, configuration, Git history or secrets.
 - Follow the user's current scope. The [roadmap](docs/implementation-plan.md) describes future work and grants no permission to begin it. Never advance phases automatically. Stop at the requested boundary and report the result.
-- Phase 3 covers the reviewed TCS catalogue, source reports and student target selection. Each explicit phase request authorizes only its stated scope.
+- Phase 4A covers question provenance, review, publication and inventory checks. Each explicit phase request authorizes only its stated scope.
+- Follow the [question bank rules](docs/question-bank.md). Require verified provenance and documented reuse rights before ingestion. Keep private material outside Git and student responses. Never substitute original or AI-generated practice material without explicit user approval. Preserve immutable versions and review history.
 - Follow the [publication workflow](docs/catalogue.md). Restrict catalogue edits to reviewed operator releases. Preserve withdrawn versions and student references. Keep assessment entry unavailable until reviewed content and evaluation services exist.
 - At every verified phase milestone, inspect the staged files for secrets, personal data, local databases and generated output. Commit the reviewed changes, push to `origin main` and verify that the remote SHA matches local HEAD. Never force-push. Report any blocker and stop at the requested phase.
 - Follow the [account API contract](docs/accounts.md). Use revocable server sessions, Argon2id, exact origin checks and session-bound CSRF protection. Keep credentials out of browser storage. Resolve ownership from the authenticated session. Use only the dedicated test database for synthetic fixtures.

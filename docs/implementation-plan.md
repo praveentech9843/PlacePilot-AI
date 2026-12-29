@@ -1,6 +1,6 @@
 # Phase-wise implementation plan
 
-**Current boundary — Phase 3 only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
+**Current boundary — Phase 4A only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
 
 ## Phase 0 — Product definition
 
@@ -49,6 +49,8 @@ Deliver source review and version publication, campaign details, role goals, tar
 Exit when each displayed fact opens its source, the closed campaign is labeled historical, ambiguous details are qualified and unrelated programs stay separate. A student can save and revisit a goal. A withdrawn required claim prevents new starts. No test can start without reviewed inventory.
 
 ### Phase 4 — Content and evaluation preparation
+
+Phase 4A delivers [source verification, the private bank and availability checks](question-bank.md). The authorized inventory is empty. Phase 4B and evaluation work require separate authorization. The full Phase 4 exit criteria below remain outstanding.
 
 Define the practice blueprint, content rights process, independent item families, explanations, rubrics, timing modes and reviewed evaluator contracts. Prepare authorized content and an isolated coding runner. Define the minimum evidence rule for recurring patterns.
 

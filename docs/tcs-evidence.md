@@ -35,4 +35,4 @@
 3. Review content separately for authorship, rights, answer correctness and exposure history. A public link alone does not authorize copying. Keep a practice item clearly labeled by origin. A sample does not prove past exam use.
 4. Recheck before release, when a source changes and before using a profile for another cycle. If a link breaks or a claim changes, flag affected profiles for review and suspend new starts where material. Keep prior attempts tied to their original version with a visible correction notice. Publish corrections as new versions.
 
-This register supplies context only. No item bank, live hiring feed or employer grading policy has been approved.
+The [Phase 4A source review](question-bank.md) found no authorized items for this campaign. No live hiring feed or employer grading policy has been approved.

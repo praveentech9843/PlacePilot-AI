@@ -160,7 +160,19 @@ function Details({ drive, data, initial, user, profile, state, onError }: Props 
           <button className="btn" disabled={!goal || pending}>{pending ? 'Saving…' : 'Confirm target'}</button>
           {error && <p role="alert">{error} <button type="button" onClick={state.refresh}>Refresh catalogue</button></p>}
         </form>
-        <p>Assessments will open after content and evaluation review.</p>
+        <div className="inventory">
+          <h3>Question bank</h3>
+          <p>{drive.inventory.reviewed} reviewed · {drive.inventory.published} published</p>
+          <p>{drive.inventory.assessment_families} assessment families · {drive.inventory.learning_families} for learning</p>
+          <p>{drive.inventory.assessment_families === 0
+            ? 'Assessment unavailable. No authorised assessment questions are available yet.'
+            : 'Assessment unavailable pending content and evaluation review.'}</p>
+          <details>
+            <summary>Assessment families by section</summary>
+            {drive.claims.filter(c => c.code in drive.inventory.sections).map(c =>
+              <div className="timing" key={c.code}><span>{c.statement}</span><b>{drive.inventory.sections[c.code]}</b></div>)}
+          </details>
+        </div>
         <details>
           <summary>Report a source issue</summary>
           <form onSubmit={e => submit(e, true)}>

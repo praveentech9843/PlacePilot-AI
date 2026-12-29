@@ -9,6 +9,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from app.auth import Current, DB, Writer
 from app.errors import ApiError, Error
+from app.inventory import Summary, summary
 from app.models import Campaign, Claim, Company, Drive, Selection, Source, SourceIssue, StudentProfile, Target
 from app.schemas import Input
 
@@ -36,6 +37,7 @@ class DriveDetails(BaseModel):
     reviewed_on: date
     goals: list[str]
     claims: list[Evidence]
+    inventory: Summary
 
 
 class Choice(Input):
@@ -96,6 +98,7 @@ def catalogue(principal: Current, db: DB) -> Catalogue:
             title=campaign.title, cohort=campaign.cohort, location=campaign.location,
             publisher=source.publisher, url=source.url, reviewed_on=source.reviewed_on,
             goals=ordered_goals, claims=[Evidence.model_validate(c, from_attributes=True) for c in claims],
+            inventory=summary(db, drive.campaign, drive.version),
         ))
     selection = db.get(Selection, principal.user.id)
     saved = None
