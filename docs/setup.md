@@ -34,7 +34,7 @@ In a second terminal at the root, start the web shell.
 npm.cmd --prefix apps/web run dev
 ```
 
-Open [PlacePilot AI](http://127.0.0.1:5173). The status reflects the latest check. Use **Check again** after restoring a service. All exposed ports bind to loopback.
+Open [PlacePilot AI](http://127.0.0.1:5173). Use this exact origin for account requests. The [status page](http://127.0.0.1:5173/status) reflects the latest check. Use **Check again** after restoring a service. All exposed ports bind to loopback.
 
 | Service | Port | Storage |
 | --- | --- | --- |
@@ -58,9 +58,10 @@ Set-Location apps/api
 .\.venv\Scripts\python.exe -m alembic current --check-heads
 .\.venv\Scripts\python.exe -m alembic -x target=test upgrade head
 .\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m tests.browser_flow
 ```
 
-The integration suite uses the isolated test database. The migration test checks that it contains no users, downgrades from `0002_accounts` to `0001_baseline` and upgrades again. Use a disposable test environment. Restart the API after changing revisions so it loads the expected heads. A missing revision returns `migration_mismatch`. A failed database connection returns `database_unavailable`. Both use HTTP 503 and a request ID.
+The integration suite uses the isolated test database. The migration test checks that it contains no users, downgrades from `0002_accounts` to `0001_baseline` and upgrades again. Use a disposable test environment. Run the browser test after pytest and the web build. It checks the PostgreSQL identity, starts a dedicated API on 8012 and Vite preview on 5175, exercises Edge, writes local captures to `.artifacts/` and removes the temporary principal. Keep these two ports free. Restart the API after changing revisions so it loads the expected heads. A missing revision returns `migration_mismatch`. A failed database connection returns `database_unavailable`. Both use HTTP 503 and a request ID.
 
 For Phase 2A, see the [account API](accounts.md) for cookie and origin settings. Existing local environments use the new defaults automatically. Run `uv sync --project apps/api --locked --python 3.12` from the root before starting the API, then run the explicit migration for each database as shown above.
 

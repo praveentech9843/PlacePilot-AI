@@ -18,7 +18,7 @@ try {
   for (const width of [1280, 360]) {
     await page.setViewportSize({ width, height: 800 })
     const request = page.waitForResponse(web + '/health/ready')
-    await page.goto(web)
+    await page.goto(web + '/status')
     const response = await request
     assert.equal(response.status(), code)
     const label = 'Service ' + expected

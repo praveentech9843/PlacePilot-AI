@@ -4,13 +4,14 @@
 
 - This is a fresh, independent project. Work only inside the selected PlacePilot AI project root. Leave the old placement project untouched. Do not import its code, data, configuration, Git history or secrets.
 - Follow the user's current scope. The [roadmap](docs/implementation-plan.md) describes future work and grants no permission to begin it. Never advance phases automatically. Stop at the requested boundary and report the result.
-- Phase 2A covers student authentication and the profile backend. Each explicit phase request authorizes only its stated scope.
+- Phase 2B covers the student account UI and responsive dashboard. Each explicit phase request authorizes only its stated scope.
+- At every verified phase milestone, inspect the staged files for secrets, personal data, local databases and generated output. Commit the reviewed changes, push to `origin main` and verify that the remote SHA matches local HEAD. Never force-push. Report any blocker and stop at the requested phase.
 - Follow the [account API contract](docs/accounts.md). Use revocable server sessions, Argon2id, exact origin checks and session-bound CSRF protection. Keep credentials out of browser storage. Resolve ownership from the authenticated session. Use only the dedicated test database for synthetic fixtures.
 - Read the [requirements](docs/product-requirements.md), relevant design documents and applicable acceptance criteria before changing the project. Distinguish user requirements from proposed defaults. Document material changes and unresolved decisions.
 
 ## Permanent product requirements
 
-- Preserve the approved PlacePilot AI dashboard image as the authoritative visual reference. It will be supplied during UI implementation. Follow its sidebar, hero, company and role selection, placement journey, mentor and progress layout. Use warm ivory, deep forest green, champagne gold, premium editorial typography and cinematic imagery. Do not substitute another dashboard.
+- Preserve the [approved dashboard](docs/design/dashboard.png) as the authoritative visual reference. Follow its sidebar, hero, company and role selection, placement journey, mentor and progress layout. Use warm ivory, deep forest green, champagne gold, premium editorial typography and cinematic imagery. Build responsive components following the [design system](docs/design/README.md).
 - Ninja, Digital and Prime are TCS preparation targets. Prioritize one complete target first, provisionally Ninja. Preserve the sourced integrated NQT structure and distinguish employer rules from platform practice and progression.
 - Implement integrity features in Phase 5. Support strict placement drives and flexible learning. Monitor fullscreen and tab visibility in strict mode, with configurable warnings and activity records. Tab switching or network interruptions alone must never trigger an automatic cheating label.
 - Enforce server-side timing and scoring, a single active assessment session per student, randomized eligible items and applicable option shuffling. Protect answer keys on the server.

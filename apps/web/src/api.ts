@@ -1,5 +1,69 @@
 export type ServiceStatus = 'checking' | 'ready' | 'unavailable'
 
+export type Identity = { id: string; full_name: string; email: string; csrf_token: string }
+export type Profile = {
+  college_name: string
+  degree: string
+  department: string
+  graduation_year: number
+  technical_skills: string[]
+}
+
+const errors: Record<string, string> = {
+  invalid_credentials: 'The email or password is incorrect.',
+  email_unavailable: 'This email is registered. Sign in to continue.',
+  unauthorized: 'Your session expired. Please sign in again.',
+  csrf_invalid: 'Your session changed. Refresh the page and try again.',
+  origin_rejected: 'Use the configured PlacePilot web address to continue.',
+  rate_limited: 'Too many attempts. Try again in a minute.',
+  invalid_input: 'Check your entries and try again.',
+  database_unavailable: 'The service is unavailable. Please try again shortly.',
+}
+
+export class ApiError extends Error {
+  constructor(readonly status: number, readonly code: string) {
+    super(errors[code] ?? 'Unable to connect to PlacePilot. Please try again.')
+  }
+}
+
+async function request<T>(path: string, method = 'GET', data?: object, csrf?: string): Promise<T> {
+  const headers = new Headers()
+  if (data) headers.set('Content-Type', 'application/json')
+  if (csrf) headers.set('X-CSRF-Token', csrf)
+  try {
+    const response = await fetch('/api/v1' + path, {
+      method, headers, credentials: 'same-origin', cache: 'no-store',
+      body: data ? JSON.stringify(data) : undefined,
+      signal: AbortSignal.timeout(15000),
+    })
+    if (response.status === 204) return undefined as T
+    const body = await response.json().catch(() => null)
+    if (!response.ok || !body) throw new ApiError(response.status, body?.code ?? 'unavailable')
+    return body
+  } catch (error) {
+    if (error instanceof ApiError) throw error
+    throw new ApiError(0, 'network')
+  }
+}
+
+export const accounts = {
+  me: () => request<Identity>('/auth/me'),
+  authenticate: (email: string, password: string, fullName?: string) =>
+    fullName === undefined
+      ? request<Identity>('/auth/login', 'POST', { email, password })
+      : request<Identity>('/auth/register', 'POST', { full_name: fullName, email, password }),
+  logout: (token: string) => request<void>('/auth/logout', 'POST', undefined, token),
+  profile: async () => {
+    try {
+      return await request<Profile>('/profile')
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404 && error.code === 'profile_missing') return null
+      throw error
+    }
+  },
+  save: (profile: Profile, token: string) => request<Profile>('/profile', 'PUT', profile, token),
+}
+
 export async function checkReadiness(signal: AbortSignal): Promise<ServiceStatus> {
   try {
     const response = await fetch('/health/ready', {

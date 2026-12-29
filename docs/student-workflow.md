@@ -6,7 +6,7 @@ The [screen inventory](screens.md) defines each S-number. The [requirements](pro
 
 | Step | Student action | System response and next destination |
 | --- | --- | --- |
-| 1. Enter | Read the practice disclaimer, register or sign in at S01–S03. | Restore the student's own state at S04. A new account sees a target chooser and no performance history. |
+| 1. Enter | Register or sign in at S01–S03. Complete the required student profile before entering S04. | Restore the student's own state at S04. In Phase 2B the drive area explains upcoming target selection. |
 | 2. Select | Choose TCS, a reviewed campaign, a role goal and optional skill focus at S05. Inspect S06. | Save the target and show a source-linked brief. Allow changes before the clock starts. |
 | 3. Prepare | At S07, review the timing, controls, recovery policy and practice rules. Choose standard or adjusted timing. Confirm start. | Validate the current version, availability and unique content. Create the attempt and start its first section together. A failed preflight consumes no time. |
 | 4. Simulate | At S08–S09, answer, flag, revisit within the section, write code and check the save indicator. Review at S10. | For the initial profile, progress through Foundation then Advanced. Lock each closed section. Advance on confirmation or deadline. No coaching or grades appear mid-drive. |

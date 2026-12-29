@@ -1,38 +1,143 @@
 import { useEffect, useState } from 'react'
-import { checkReadiness, type ServiceStatus } from './api'
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { accounts, ApiError, type Identity, type Profile } from './api'
+import { AccountForm, ProfileForm, SignOut } from './Forms'
+import { Brand, Dashboard } from './Dashboard'
+import { Status } from './Status'
 
-const messages: Record<ServiceStatus, string> = {
-  checking: 'Checking connection…',
-  ready: 'Service ready',
-  unavailable: 'Service unavailable',
-}
+type Session = { user: Identity; profile: Profile | null }
 
 export function App() {
-  const [status, setStatus] = useState<ServiceStatus>('checking')
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const titles: Record<string, string> = {
+      '/register': 'Create account', '/login': 'Sign in', '/profile': 'Profile',
+      '/onboarding': 'Complete your profile', '/logout': 'Sign out',
+      '/dashboard': 'Your preparation', '/status': 'Service status',
+    }
+    document.title = (titles[pathname] ?? 'Home') + ' | PlacePilot AI'
+    window.scrollTo(0, 0)
+    document.querySelector('h1')?.focus()
+  }, [pathname])
+  return pathname === '/status' ? <Status /> : <StudentApp />
+}
+
+function StudentApp() {
+  const navigate = useNavigate()
+  const [session, setSession] = useState<Session | null>()
+  const [failure, setFailure] = useState('')
+  const [notice, setNotice] = useState('')
+  const [retry, setRetry] = useState(0)
 
   useEffect(() => {
-    if (status !== 'checking') return
-    const controller = new AbortController()
-    void checkReadiness(controller.signal).then(result => {
-      if (!controller.signal.aborted) setStatus(result)
-    })
-    return () => controller.abort()
-  }, [status])
+    let active = true
+    async function restore() {
+      try {
+        const user = await accounts.me()
+        const profile = await accounts.profile()
+        if (active) setSession({ user, profile })
+      } catch (error) {
+        if (!active) return
+        if (error instanceof ApiError && error.status === 401) setSession(null)
+        else setFailure('We couldn’t restore your session. Check your connection and try again.')
+      }
+    }
+    void restore()
+    return () => { active = false }
+  }, [retry])
+
+  function endSession(message: string) {
+    setSession(null)
+    setNotice(message)
+    navigate('/login', { replace: true })
+  }
+
+  function privateError(error: unknown) {
+    if (error instanceof ApiError && error.status === 401) endSession(error.message)
+    else throw error
+  }
+
+  useEffect(() => {
+    if (!session) return
+    let active = true
+    async function verifySession() {
+      if (document.hidden) return
+      try {
+        const current = await accounts.me()
+        if (active && current.id !== session?.user.id) window.location.reload()
+        else if (active && current.csrf_token !== session?.user.csrf_token) {
+          setSession(previous => previous && { ...previous, user: current })
+        }
+      } catch (error) {
+        if (active && error instanceof ApiError && error.status === 401) endSession(error.message)
+      }
+    }
+    document.addEventListener('visibilitychange', verifySession)
+    window.addEventListener('pageshow', verifySession)
+    const timer = window.setInterval(verifySession, 60_000)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', verifySession)
+      window.removeEventListener('pageshow', verifySession)
+    }
+  }, [session])
+
+  if (session === undefined) return (
+    <main className="waiting"><Brand />
+      {failure ? <><p role="alert">{failure}</p>
+        <button className="btn" onClick={() => { setFailure(''); setRetry(retry + 1) }}>Try again</button>
+        <Link to="/status">Service status</Link></> : <p role="status">Restoring your session…</p>}
+    </main>
+  )
+
+  async function enter(user: Identity) {
+    try {
+      const profile = await accounts.profile()
+      setNotice('')
+      setSession({ user, profile })
+      navigate(profile ? '/dashboard' : '/onboarding', { replace: true })
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) endSession(error.message)
+      else {
+        setSession(undefined)
+        setFailure('Signed in, but your profile couldn’t load. Try again to continue.')
+      }
+    }
+  }
+
+  if (!session) return (
+    <Routes>
+      <Route path="/login" element={<AccountForm key="login" notice={notice} enter={enter} />} />
+      <Route path="/register" element={<AccountForm key="register" register enter={enter} />} />
+      <Route path="*" element={<Navigate replace to="/login" />} />
+    </Routes>
+  )
+
+  const { user, profile } = session
+  const home = profile ? '/dashboard' : '/onboarding'
+  async function save(fields: Profile) {
+    try {
+      const updated = await accounts.save(fields, user.csrf_token)
+      setSession({ user, profile: updated })
+      navigate('/dashboard', { replace: true })
+    } catch (error) { privateError(error) }
+  }
+
+  async function logout() {
+    try {
+      await accounts.logout(user.csrf_token)
+      endSession('You’ve signed out.')
+    } catch (error) { privateError(error) }
+  }
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-ivory px-6 text-forest">
-      <div className="text-center">
-        <h1 className="font-display text-5xl tracking-tight sm:text-7xl">PlacePilot AI</h1>
-        <div className="mx-auto my-7 h-0.5 w-16 bg-champagne" />
-        <p role="status">{messages[status]}</p>
-        <button
-          className="mt-5 rounded-full bg-forest px-6 py-3 text-ivory focus-visible:outline-2 focus-visible:outline-offset-4 disabled:opacity-70"
-          disabled={status === 'checking'}
-          onClick={() => setStatus('checking')}
-        >
-          Check again
-        </button>
-      </div>
-    </main>
+    <Routes>
+      <Route path="/logout" element={<SignOut logout={logout} home={home} />} />
+      <Route path={profile ? '/profile' : '/onboarding'}
+        element={<ProfileForm user={user} profile={profile} save={save} />} />
+      {profile && <Route path="/dashboard" element={<Dashboard user={user} profile={profile} />} />}
+      <Route path="*" element={<Navigate replace to={home} />} />
+    </Routes>
   )
 }

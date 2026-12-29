@@ -1,34 +1,73 @@
 // @vitest-environment jsdom
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, expect, it, vi } from 'vitest'
+import { MemoryRouter } from 'react-router-dom'
 import { App } from './App'
+import { accounts } from './api'
+
+const request = vi.fn()
+function failure(status: number, code: string) {
+  return Response.json({ code, message: '', request_id: crypto.randomUUID() }, { status })
+}
+
+function open(path: string) {
+  render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+}
+
+beforeEach(() => {
+  request.mockReset()
+  vi.stubGlobal('scrollTo', vi.fn())
+  vi.stubGlobal('fetch', request)
+})
 
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
 })
 
-it('shows loading, an unavailable service and recovery after retry', async () => {
-  const fetch = vi.fn()
-    .mockResolvedValueOnce(new Response(null, { status: 503 }))
-    .mockResolvedValueOnce(Response.json({ status: 'ready' }))
-  vi.stubGlobal('fetch', fetch)
-  render(<App />)
-  expect(screen.getByRole('status').textContent).toBe('Checking connection…')
-  await screen.findByText('Service unavailable')
-  fireEvent.click(screen.getByRole('button'))
-  await screen.findByText('Service ready')
-  expect(fetch).toHaveBeenCalledWith('/health/ready', expect.any(Object))
+it.each(['/dashboard', '/profile', '/onboarding', '/logout'])('guards %s before showing private content', async path => {
+  request.mockResolvedValueOnce(failure(401, 'unauthorized'))
+  open(path)
+  expect(screen.getByRole('status').textContent).toContain('Restoring')
+  await screen.findByRole('button', { name: 'Sign in' })
+  expect(request).toHaveBeenCalledWith('/api/v1/auth/me', expect.objectContaining({
+    credentials: 'same-origin', cache: 'no-store',
+  }))
+  expect(request).toHaveBeenCalledTimes(1)
 })
 
-it('rejects unexpected success payloads', async () => {
-  vi.stubGlobal('fetch', () => Response.json({ status: 'live' }))
-  render(<App />)
-  await screen.findByText('Service unavailable')
+it('retries a failed session lookup without revealing protected data', async () => {
+  request.mockRejectedValueOnce(new TypeError()).mockResolvedValueOnce(failure(401, 'unauthorized'))
+  open('/dashboard')
+  fireEvent.click(await screen.findByText('Try again'))
+  await screen.findByText('Welcome back')
+  expect(request).toHaveBeenCalledTimes(2)
 })
 
-it('handles a failed network request', async () => {
-  vi.stubGlobal('fetch', () => Promise.reject(new TypeError()))
-  render(<App />)
-  await screen.findByText('Service unavailable')
+it('validates the minimum registration password length and toggles visibility', async () => {
+  request.mockResolvedValueOnce(failure(401, 'unauthorized'))
+  open('/register')
+  const password = await screen.findByLabelText('Password') as HTMLInputElement
+  expect(password.minLength).toBe(12)
+  expect(password.type).toBe('password')
+  fireEvent.click(screen.getByLabelText('Show password'))
+  expect(password.type).toBe('text')
+  expect(request).toHaveBeenCalledTimes(1)
+})
+
+it('distinguishes a missing profile from an unavailable service', async () => {
+  request.mockResolvedValueOnce(failure(404, 'profile_missing'))
+    .mockResolvedValueOnce(failure(503, 'database_unavailable'))
+  await expect(accounts.profile()).resolves.toBeNull()
+  await expect(accounts.profile()).rejects.toMatchObject({ status: 503 })
+})
+
+it('sends CSRF only in the logout header and surfaces a rejection', async () => {
+  request.mockResolvedValueOnce(failure(403, 'csrf_invalid'))
+  const csrf = crypto.randomUUID()
+  await expect(accounts.logout(csrf)).rejects.toMatchObject({ code: 'csrf_invalid' })
+  const [path, options] = request.mock.calls[0]
+  expect(path).toBe('/api/v1/auth/logout')
+  expect(options.headers.get('X-CSRF-Token')).toBe(csrf)
+  expect(options.body).toBeUndefined()
 })

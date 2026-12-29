@@ -1,0 +1,27 @@
+# Phase 2B verification record
+
+The Phase 2A checkpoint reached GitHub main at [9378122](https://github.com/praveentech9843/PlacePilot-AI/commit/9378122c882dc8ed14f9eca0a2c93425a909784d) before the interface changes.
+
+## Implemented
+
+- Registration and sign-in use the existing session API. The browser manages the HttpOnly cookie. The app retains CSRF information in memory, restores the session on reload and checks it when the tab becomes visible and periodically while active.
+- The profile gate routes an authenticated student with a missing profile to onboarding. Students can add or remove skills, save the full profile and sign out from onboarding or the dashboard.
+- The [dashboard](design/README.md) includes a drive guide and the placement journey. Selection, assessment, mentor and progress areas communicate their availability. The catalogue belongs to Phase 3.
+- The original health page remains available at `/status`. Account recovery and email verification await a mail service.
+
+## Checks performed
+
+Run the commands in the [setup guide](setup.md) to reproduce these checks.
+
+| Check | Observed result |
+| --- | --- |
+| `python -m pytest -q --tb=short` | 20 passed, including account isolation, migrations and health endpoints |
+| `npm.cmd --prefix apps/web test` | 11 passed across account and status tests |
+| Web lint, typecheck and build | ESLint, strict TypeScript and the Vite production build passed |
+| `python -m tests.browser_flow` | Edge completed the isolated journey against FastAPI and PostgreSQL using the production web bundle |
+| Browser checks | Protected routes, registration, missing profile redirect, duplicate skill rejection, save, reload, edit, persistence, logout, invalid login, sign-in, mobile navigation and session loss passed. The API rejected a missing CSRF token. The browser sent the header on both saves and logout. |
+| Visual and accessibility review | Desktop, tablet and mobile screenshots inspected. Fixed tablet card placement and the sidebar photo transition. Zero horizontal overflow at tested dashboard widths from 320 to 1487 px. Axe reported zero violations in 12 tested views and states. Mobile checks used touch emulation in Edge. |
+| `node scripts/check-web.mjs` | Both health endpoints returned 200. The service page showed ready at 1280 and 360 px. |
+| PostgreSQL after cleanup | Both `placepilot` and `placepilot_test` were at `0002_accounts` with zero rows in users, student_profiles and sessions. |
+
+Browser screenshots stay in the ignored local `.artifacts/` directory. The only account used in the browser test was a temporary principal in the isolated test database. The test deletes it in a cleanup block.

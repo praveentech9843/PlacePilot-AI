@@ -1,6 +1,6 @@
 # Phase-wise implementation plan
 
-**Current boundary — Phase 2A only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
+**Current boundary — Phase 2B only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
 
 ## Phase 0 — Product definition
 
@@ -36,7 +36,7 @@ Each phase builds on the preceding foundation. Features that depend on an unavai
 
 Phase 2A implements the [account and profile backend](accounts.md). Verify registration, concurrent uniqueness, login, revocation, expiry, origin and CSRF checks, profile ownership, migration consistency and health regression on the isolated test database.
 
-Phase 2B can use the documented contracts for student-facing account and profile flows when separately requested. The broader privacy and recovery requirements below remain part of the roadmap.
+Phase 2B implements registration, login, protected navigation, session restoration, mandatory profile onboarding, profile editing, logout and the responsive dashboard. The [verification record](progress.md) covers the isolated browser journey and regression suite. The broader privacy and recovery requirements below remain part of the roadmap.
 
 Deliver registration, login, logout, recovery, ownership checks, consent preferences, data requests and an empty home. Decide identity method and retention handling first.
 
@@ -111,7 +111,6 @@ Phases indicate primary delivery and significant follow-up work. Quality require
 
 | Decide before | Question | Proposed starting point |
 | --- | --- | --- |
-| UI implementation | When is the approved dashboard image available? | The image will be supplied during UI implementation. Follow the [screen specification](screens.md). |
 | Phase 2 | Which mail service, age scope, data retention and deletion windows apply? | Use server-managed sessions. Resolve the remaining policies before collecting real student data. Keep AI consent off by default. |
 | Phase 3 | Which campaign version should be published? | Recheck the historical All India NQT profile. Support Ninja, Digital and Prime as preparation goals. |
 | Phase 4 | Who reviews content and rights? What item counts, difficulty mix, rubric, evidence minimum, accommodations, coding languages and execution service are appropriate? | Use reviewed original or licensed practice material. Keep all unsupported employer details unknown. |

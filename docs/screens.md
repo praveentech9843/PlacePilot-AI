@@ -4,7 +4,9 @@ Screen IDs describe user-facing views. Related views may share a route or use an
 
 ## Navigation
 
-The approved dashboard image is authoritative and will be supplied during UI implementation. Preserve the sidebar, hero, company and role selection, placement journey, mentor and progress layout. Use warm ivory backgrounds, deep forest green, champagne-gold accents, premium editorial typography and cinematic imagery. The Phase 1 status shell uses the palette and typography only.
+The [approved dashboard image](design/dashboard.png) and [design system](design/README.md) guide the student UI. The Phase 1 status shell is available at `/status`.
+
+Phase 2B provides `/login`, `/register`, `/onboarding`, `/profile`, `/logout` and `/dashboard`. The drive guide explains the intended preparation loop. The company, mentor and progress links lead to their availability messages. The following inventory includes future phases.
 
 In Phase 5, S07 explains strict drive and flexible learning modes. S08–S10 show applicable warnings and recovery actions. S20 provides a way to report an interruption.
 
