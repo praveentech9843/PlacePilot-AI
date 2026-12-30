@@ -1,6 +1,6 @@
 # Phase-wise implementation plan
 
-**Current boundary — Phase 4A Extension only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
+**Current boundary — Phase 4B only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
 
 ## Phase 0 — Product definition
 
@@ -50,7 +50,7 @@ Exit when each displayed fact opens its source, the closed campaign is labeled h
 
 ### Phase 4 — Content and evaluation preparation
 
-Phase 4A Extension adds [124 private original drafts and the two-form blueprint](question-bank.md). The 62-item structure is approved. Human review and usage authorization remain pending for every item. Phase 4B and evaluation work require separate authorization. The full Phase 4 exit criteria below remain outstanding.
+Phase 4A Extension adds [124 private original drafts and the two-form blueprint](question-bank.md). The 62-item structure is approved. Phase 4B implements [evaluation and a local Python runner](evaluation.md). Human review and usage authorization remain pending for every item. Release requires scoring policy review, eligible inventory and a security review before public deployment.
 
 Define the practice blueprint, content rights process, independent item families, explanations, rubrics, timing modes and reviewed evaluator contracts. Prepare authorized content and an isolated coding runner. Define the minimum evidence rule for recurring patterns.
 

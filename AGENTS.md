@@ -4,7 +4,8 @@
 
 - This is a fresh, independent project. Work only inside the selected PlacePilot AI project root. Leave the old placement project untouched. Do not import its code, data, configuration, Git history or secrets.
 - Follow the user's current scope. The [roadmap](docs/implementation-plan.md) describes future work and grants no permission to begin it. Never advance phases automatically. Stop at the requested boundary and report the result.
-- Phase 4A Extension covers the private original practice drafts, matched forms and review workflow. Each explicit phase request authorizes only its stated scope.
+- Phase 4B covers server-side evaluation and local runner verification. Each explicit phase request authorizes only its stated scope.
+- Follow the [evaluation policy](docs/evaluation.md). Keep scoring versioned, require human approval before release and leave infrastructure failures pending. Use the verified disposable runner for Python. Keep all private inputs and outputs out of logs and Git. Public deployment requires separate security review.
 - The user authorized original PlacePilot practice drafts for the TCS pattern. Keep `.private/`, submission files, answers, coding cases and review materials out of Git. Require independent human review and documented usage authorization before publication. Never assign a human approval automatically.
 - Follow the [question bank rules](docs/question-bank.md). Require verified provenance and documented reuse rights before ingestion. Keep private material outside Git and student responses. Never substitute original or AI-generated practice material without explicit user approval. Preserve immutable versions and review history.
 - Follow the [publication workflow](docs/catalogue.md). Restrict catalogue edits to reviewed operator releases. Preserve withdrawn versions and student references. Keep assessment entry unavailable until reviewed content and evaluation services exist.

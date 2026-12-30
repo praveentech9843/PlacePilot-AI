@@ -2,11 +2,11 @@
 
 PlacePilot AI will help students practice a specific company's placement drive, understand where they struggled, and check whether targeted preparation helped on fresh material.
 
-**Phase 4A Extension** adds two private forms of 62 original PlacePilot practice questions each. All 124 drafts await human review and usage authorization. The TCS drive shows live counts. Assessment entry remains unavailable. The [question bank guide](docs/question-bank.md) covers the approved practice structure and private review workflow.
+**Phase 4B** adds deterministic server-side evaluation and an isolated local Python runner. The proposed 100-mark PlacePilot practice policy and all 124 drafts await human review. Assessment entry remains unavailable. See the [evaluation and runner guide](docs/evaluation.md) and [private review workflow](docs/question-bank.md).
 
 Follow the [setup guide](docs/setup.md), then open [PlacePilot AI](http://127.0.0.1:5173). Create an account and complete the profile to enter the dashboard. The [service check](http://127.0.0.1:5173/status) remains available independently.
 
-Verification passed with 50 backend tests, 12 frontend tests, lint, TypeScript, the production build and an isolated Edge journey. See the [verification record](docs/progress.md), [catalogue and publication guide](docs/catalogue.md) and [design system](docs/design/README.md).
+Verification passed with 64 backend tests, 12 frontend tests, lint, TypeScript, the production build and an isolated Edge journey. All four reference solutions passed their 25 checks. See the [verification record](docs/progress.md), [catalogue and publication guide](docs/catalogue.md) and [design system](docs/design/README.md).
 
 ## Reading guide
 

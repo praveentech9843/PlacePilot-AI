@@ -1,4 +1,17 @@
-# Phase 4A Extension verification record
+# Phase 4B verification record
+
+The checkpoint was `5e6e7647107bd27f2d034d523064cfd1065c46c4`. The [evaluation guide](evaluation.md) describes the proposed policy, runner limitations and operator review.
+
+| Check | Result |
+| --- | --- |
+| Backend | 64 passed with `python -m pytest -q --tb=short`. Covered objective counts, percentages, private keys, eligibility, invalid assignments, coding verdicts, partial marks, approval gates and pending failures. |
+| Runner | `python -m app.runner verify` passed ten probes. The CPU probe initially failed after a runner revision. Verification disabled execution. Adding Docker init and adjusting the CPU deadline restored correct timeout classification. No labelled containers remained. |
+| References | `python -m app.verify_references` passed 6/6, 6/6, 7/7 and 6/6 in the final runner. Four samples and 21 private cases passed. |
+| Frontend | 12 tests passed. ESLint, TypeScript and production build passed. Edge completed the isolated browser flow with zero axe violations and zero horizontal overflow across 16 states. |
+| Database | Both databases passed Alembic checks at `0005_practice`. No new migration was needed. The isolated test database was empty after cleanup. The application retained its account, profile, target and all 124 drafts. |
+| Readiness | Evaluator available. Local runner verification recorded. Scoring policy pending. Zero reviewed, published or eligible questions. The shortage is 124 families. Assessment entry disabled. |
+
+## Phase 4A Extension verification record
 
 The checkpoint was `6296a62649b1eb1ab5471eaac4354b3681cc6c8f`. The [private bank guide](question-bank.md) records the original practice authorization and review process.
 

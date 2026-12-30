@@ -165,11 +165,14 @@ function Details({ drive, data, initial, user, profile, state, onError }: Props 
           <p>{drive.inventory.drafted} drafted · {drive.inventory.reviewed} reviewed · {drive.inventory.published} published</p>
           {drive.inventory.original_drafts > 0 && <p>{drive.inventory.original_drafts} original PlacePilot practice drafts await human review.</p>}
           <p>{drive.inventory.assessment_families} available for assessment · {drive.inventory.learning_families} for learning</p>
-          <p>{drive.inventory.assessment_families === 0
-            ? 'Assessment unavailable. No authorised assessment questions are available yet.'
-            : 'Assessment unavailable pending content and evaluation review.'}</p>
+          <p><strong>Assessment unavailable</strong></p>
+          <p>Content review · {drive.inventory.content_reviewed ? 'Complete' : 'Pending'}</p>
+          <p>PlacePilot scoring policy · {drive.inventory.policy_reviewed ? 'Reviewed' : 'Awaiting review'}</p>
+          <p>Evaluator · {drive.inventory.evaluator_available ? 'Available' : 'Unavailable'}</p>
+          <p>Python runner · {drive.inventory.runner_verified ? 'Local verification recorded' : 'Verification required'}</p>
           <details>
             <summary>PlacePilot practice plan · {Object.values(drive.inventory.per_form).reduce((a,b) => a+b, 0)} questions per form</summary>
+            <p>PlacePilot marks · 60 objective + 40 coding. No negative marking.</p>
             <p>Two comparable forms need {drive.inventory.pair_shortage} more eligible families.</p>
             {drive.claims.filter(c => c.code in drive.inventory.sections).map(c =>
               <div className="timing" key={c.code}><span>{c.statement}</span>
