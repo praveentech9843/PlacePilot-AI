@@ -1,3 +1,18 @@
+# Phase 5A verification record
+
+The starting checkpoint was `ce2c0b61be84535f50b8c6e0fd9b5c3e291f008a`. See the [assessment API](assessment-api.md) for the strict drive policy, contracts and worker instructions.
+
+| Check | Result |
+| --- | --- |
+| Backend | `python -m pytest -q --tb=short` passed 69 tests. Five new integration tests exercised concurrent starts, ownership, origin and CSRF, session recovery, timing, late writes, withdrawal, saved changes, integrity observations, duplicate submissions, scoring and worker recovery. |
+| Isolation | Temporary schemas on `placepilot_test` used opaque technical markers and test doubles for policy and runner gates. An initial bulk fixture failed a foreign key check. Inserting sources before versions fixed the fixture. The full suite passed after the correction. |
+| Frontend | 12 tests passed. ESLint, TypeScript and the production build passed. `node scripts/check-web.mjs` returned HTTP 200 for liveness, readiness and the web status page at 1280 and 360 pixels. |
+| Migrations | Application and test databases upgraded to `0006_drive` and passed Alembic checks. The isolated migration test also downgraded to baseline and restored head. |
+| Data | The application retained one account, one profile, one target, three sessions and all 124 submitted drafts. Both databases contained zero attempts, jobs and evaluation results. The test database had no student or question records and no temporary schemas. |
+| Release | Live runner verification passed. The evaluator is installed. No worker is running. Policy review is pending. Zero reviewed, published or eligible families leave a shortage of 124. Assessment entry remains disabled. |
+
+The isolated grading test used the actual evaluator with objective responses and unanswered coding tasks. Phase 4B covers runner verification. No student code was executed in the API. The exam interface, progression and visual results remain outside Phase 5A.
+
 # Phase 4B verification record
 
 The checkpoint was `5e6e7647107bd27f2d034d523064cfd1065c46c4`. The [evaluation guide](evaluation.md) describes the proposed policy, runner limitations and operator review.

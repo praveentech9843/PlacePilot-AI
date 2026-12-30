@@ -1,6 +1,6 @@
 # Phase-wise implementation plan
 
-**Current boundary — Phase 4B only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
+**Current boundary — Phase 5A only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
 
 ## Phase 0 — Product definition
 
@@ -57,6 +57,8 @@ Define the practice blueprint, content rights process, independent item families
 Exit when unreviewed items and duplicate families are rejected, evaluator checks use actual computations against reviewed inputs, and private keys remain server-side. Verify runner isolation and distinguish service failure from program failure. Demonstrate sufficient approved inventory for a baseline and a disjoint matching form before enabling the full exercise.
 
 ### Phase 5 — Drive and round-wise evaluation
+
+Phase 5A implements [timed drives, response revisions, observations, receipts and worker grading](assessment-api.md). The first strict drive reserves one form per student. Phase 5B covers the exam workspace, browser monitoring, visual results, progression and interview preparation. Fresh reassessment remains Phase 8.
 
 Prioritize a complete Ninja simulation first. Verify strict drive and flexible learning modes, server timing and scoring, one active session, randomized eligible items, applicable option shuffling and private keys. Verify configurable warnings and activity records for fullscreen and tab visibility. A tab switch or network loss alone must never automatically label a student as cheating.
 

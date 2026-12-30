@@ -55,6 +55,7 @@ def test_test_database_migrations_and_recovery(client):
         assert connection.scalar(text("SELECT count(*) FROM companies")) == 0
         assert connection.scalar(text("SELECT count(*) FROM question_families")) == 0
         assert connection.scalar(text("SELECT count(*) FROM question_sources")) == 0
+        assert connection.scalar(text("SELECT count(*) FROM assessment_attempts")) == 0
     try:
         command.downgrade(config, "0001_baseline")
         assert inspect(engine).get_table_names() == ["alembic_version"]

@@ -2,11 +2,11 @@
 
 PlacePilot AI will help students practice a specific company's placement drive, understand where they struggled, and check whether targeted preparation helped on fresh material.
 
-**Phase 4B** adds deterministic server-side evaluation and an isolated local Python runner. The proposed 100-mark PlacePilot practice policy and all 124 drafts await human review. Assessment entry remains unavailable. See the [evaluation and runner guide](docs/evaluation.md) and [private review workflow](docs/question-bank.md).
+**Phase 5A** adds the [timed placement drive backend](docs/assessment-api.md), durable submissions and a separate grading worker using the [Phase 4B evaluator](docs/evaluation.md). The 100-mark PlacePilot policy and all 124 private drafts await human review. Assessment entry remains locked. See the [private review workflow](docs/question-bank.md).
 
 Follow the [setup guide](docs/setup.md), then open [PlacePilot AI](http://127.0.0.1:5173). Create an account and complete the profile to enter the dashboard. The [service check](http://127.0.0.1:5173/status) remains available independently.
 
-Verification passed with 64 backend tests, 12 frontend tests, lint, TypeScript, the production build and an isolated Edge journey. All four reference solutions passed their 25 checks. See the [verification record](docs/progress.md), [catalogue and publication guide](docs/catalogue.md) and [design system](docs/design/README.md).
+Verification passed with 69 backend tests, 12 frontend tests, lint, TypeScript, the production build and Alembic checks on both databases at `0006_drive`. See the [verification record](docs/progress.md), [catalogue and publication guide](docs/catalogue.md) and [design system](docs/design/README.md).
 
 ## Reading guide
 
@@ -14,6 +14,7 @@ Verification passed with 64 backend tests, 12 frontend tests, lint, TypeScript, 
 | --- | --- |
 | How to install, start and verify the local services | [Local setup](docs/setup.md) |
 | How to use student accounts and profiles | [Account API](docs/accounts.md) |
+| How to operate the timed assessment and grading worker | [Assessment API](docs/assessment-api.md) |
 | What the product must do and how to judge success | [Product requirements](docs/product-requirements.md) |
 | What TCS actually published and what remains unknown | [TCS evidence register](docs/tcs-evidence.md) |
 | How students move through a drive, recover and try again | [Student workflow](docs/student-workflow.md) |

@@ -51,7 +51,9 @@ All domain routes share the `/api/v1` prefix. Publish typed request and response
 
 ## Critical operations
 
-Phase 5 adds server-side session exclusivity, randomized allocation and persisted option order. Record strict-mode fullscreen and visibility events as browser observations with configurable warnings. Treat interruptions as review context. Keep answer keys server-side and flexible learning separate from strict assessment.
+Phase 5A implements the [strict drive API](assessment-api.md) and separate grading worker. PostgreSQL serializes admission on the student profile and active writes on the attempt. A partial unique index enforces one active attempt per student. The worker checks the runner and publishes a short-lived readiness signal for the policy digest. FastAPI checks the signal and the recorded verification before admission. The worker handles expired windows and claims grading jobs independently of browser activity.
+
+The attempt pins the target, drive version, policy digest and allocated question versions. The allocation order identifies the form. The worker grades the frozen revision and stores versioned section and skill evidence. Browser observations have no scoring effect. Phase 5B covers the browser controls and warnings. Flexible learning stays separate.
 
 1. **Start.** Check ownership, published version, required services and timing option. In one transaction serialize starts for the student, reject conflicting active work, allocate an eligible complete form, record reservations and open the first section. Rechecking freshness here closes the gap after preflight. Record exposed families before serving content. A failed allocation rolls back as a unit.
 2. **Save and advance.** Resolve elapsed windows against server time before each mutation. Lock the current section and check its revision and deadline. Commit before acknowledgment. Reject stale or late edits with the current state. A background deadline check advances idle attempts using the same transition rules. Repeated operations with the same key and input return the previous outcome.

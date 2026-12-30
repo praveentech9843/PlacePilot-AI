@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
+from app import assessment
 from app.auth import Current, DB, Writer
 from app.errors import ApiError, Error
 from app.inventory import Summary, summary
@@ -120,9 +121,14 @@ def save_target(data: Choice, principal: Writer, db: DB) -> Saved:
     current_drive(db, data.campaign, data.version)
     if not db.get(Target, (data.campaign, data.version, data.goal)):
         raise ApiError(422, "invalid_target", "Choose a goal listed for this drive.")
-    profile = db.get(StudentProfile, principal.user.id)
+    profile = db.get(StudentProfile, principal.user.id, with_for_update=True)
     if not profile:
         raise ApiError(409, "profile_missing", "Complete your profile first.")
+    attempt = assessment.active(db, principal.user.id)
+    if attempt:
+        assessment.advance(db, attempt, assessment.now(db))
+        if attempt.state == "active":
+            raise ApiError(409, "target_locked", "Finish the active drive before changing your target.")
     if data.skill_focus and data.skill_focus not in profile.technical_skills:
         raise ApiError(422, "invalid_skill", "Choose a skill from your profile.")
     values = data.model_dump()

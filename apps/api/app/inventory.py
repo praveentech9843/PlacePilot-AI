@@ -9,7 +9,8 @@ from sqlalchemy.orm import Session
 from app.bank_models import Family, Question, QuestionSource, Review
 from app.blueprint import COUNTS, PER_FORM, TIMING
 from app.models import Drive
-from app.scoring import POLICY, policy_reviewed
+from app.scoring import POLICY, policy_reviewed, policy_digest
+from app.assessment_models import WorkerStatus
 from app.runner import recorded_verification
 
 SECTIONS = ("A3b", "A3c", "A3d", "A3f", "A3g")
@@ -71,6 +72,11 @@ def inventory(db: Session, campaign: str, version: int):
     return counts, available, breakdown, (len(drafted), len(originals), len(reviewed))
 
 
+def worker_available(db: Session) -> bool:
+    return bool(db.scalar(select(WorkerStatus.policy_digest).where(
+        WorkerStatus.policy_digest == policy_digest(), WorkerStatus.verified_until > func.clock_timestamp())))
+
+
 def summary(db: Session, campaign: str, version: int) -> Summary:
     from app.evaluation import evaluate_form
     counts, available, _, (drafted, originals, reviewed) = inventory(db, campaign, version)
@@ -82,10 +88,14 @@ def summary(db: Session, campaign: str, version: int) -> Summary:
         else:
             learning += 1
     shortage = sum(shortages(available, PER_FORM, set()).values())
+    reviewed_policy = policy_reviewed()
+    verified = recorded_verification()
+    evaluator = callable(evaluate_form)
     return Summary(
-        policy_version=POLICY.version, policy_reviewed=policy_reviewed(),
-        evaluator_available=callable(evaluate_form), runner_verified=recorded_verification(),
-        content_reviewed=shortage == 0, assessment_enabled=False,
+        policy_version=POLICY.version, policy_reviewed=reviewed_policy,
+        evaluator_available=evaluator, runner_verified=verified,
+        content_reviewed=shortage == 0,
+        assessment_enabled=shortage == 0 and reviewed_policy and verified and evaluator and worker_available(db),
         drafted=drafted, original_drafts=originals,
         per_form=COUNTS, minutes=TIMING, pair_shortage=shortage,
         reviewed=reviewed,
