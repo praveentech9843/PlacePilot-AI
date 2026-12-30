@@ -14,6 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.bank_models import Family, Option, PrivateAnswer, Question, QuestionSource, Review
+from app.blueprint import PER_FORM
 from app.database import database_engine
 from app.models import Drive
 from app.publication import CAMPAIGN, VERSION
@@ -55,6 +56,23 @@ class Provenance(Input):
         return self
 
 
+class OriginalPractice(Input):
+    origin: Literal["original_practice"]
+    publisher: Literal["PlacePilot AI"]
+    author: Label
+    ai_assistance: Label
+    year: int = Field(strict=True, ge=2026)
+    evidence: Content
+    authorization: Content
+    scope: Literal["assessment", "learning"]
+
+    @model_validator(mode="after")
+    def check_date(self):
+        if self.year > date.today().year:
+            raise ValueError("Future authorship year")
+        return self
+
+
 class Case(Input):
     stdin: str
     expected: Content
@@ -63,7 +81,8 @@ class Case(Input):
 class Submission(Input):
     campaign: Literal["tcs-india-nqt-2026"]
     drive_version: Literal[1]
-    source: Provenance
+    source: Provenance | OriginalPractice = Field(discriminator="origin")
+    form: Literal["A", "B"] | None = None
     locator: Label
     concept: Label
     section: Section
@@ -80,6 +99,11 @@ class Submission(Input):
 
     @model_validator(mode="after")
     def validate_format(self):
+        if self.form and (self.source.scope != "assessment" or
+                          (self.section, self.difficulty, self.skill) not in PER_FORM):
+            raise ValueError("Invalid form classification")
+        if isinstance(self.source, OriginalPractice) and self.source.scope == "assessment" and not self.form:
+            raise ValueError("Original assessment material requires a form")
         if self.section == "A3g":
             if self.options or self.correct_option is not None or not self.reference_solution or not self.cases:
                 raise ValueError("Coding requires a solution and private cases")
@@ -109,6 +133,8 @@ def latest(db: Session, question_id: UUID) -> Review:
 
 
 def ingest(db: Session, item: Submission, operator: str) -> UUID:
+    if not operator.strip():
+        raise ValueError("Operator required")
     check_drive(db, item.campaign, item.drive_version)
     digest = fingerprint(item.prompt)
     if db.scalar(select(Question.id).where(Question.fingerprint == digest)):
@@ -133,10 +159,11 @@ def ingest(db: Session, item: Submission, operator: str) -> UUID:
         revision = 1
     source = QuestionSource(campaign=item.campaign, drive_version=item.drive_version,
                             **item.source.model_dump(exclude={"rights_verified"}))
-    source.url = str(item.source.url)
+    if isinstance(item.source, Provenance):
+        source.url = str(item.source.url)
     db.add(source)
     db.flush()
-    question = Question(family_id=family.id, source_id=source.id, revision=revision,
+    question = Question(family_id=family.id, source_id=source.id, revision=revision, form=item.form,
                         locator=item.locator, fingerprint=digest, prompt=item.prompt,
                         format="coding" if item.section == "A3g" else "mcq")
     db.add(question)
@@ -151,7 +178,8 @@ def ingest(db: Session, item: Submission, operator: str) -> UUID:
     return question.id
 
 
-def transition(db: Session, question_id: UUID, status: str, operator: str, note: str):
+def transition(db: Session, question_id: UUID, status: str, operator: str, note: str,
+               rights_reference: str | None = None):
     question = db.get(Question, question_id)
     if not question or not operator.strip() or not note.strip():
         raise ValueError("Question, operator and review note required")
@@ -167,18 +195,25 @@ def transition(db: Session, question_id: UUID, status: str, operator: str, note:
             raise ValueError("Rights expired")
         if not db.get(PrivateAnswer, question_id):
             raise ValueError("Missing private answer")
-        if status == "approved" and previous.operator.casefold() == operator.casefold():
+        if status == "approved" and previous.operator.strip().casefold() == operator.strip().casefold():
             raise ValueError("A separate reviewer must approve")
+        if source.origin == "original_practice":
+            if status == "approved" and (not rights_reference or not rights_reference.strip()):
+                raise ValueError("Human review and usage authorization reference required")
+            if status == "published" and not previous.rights_reference:
+                raise ValueError("Missing authorization record")
         if status == "published":
             siblings = db.scalars(select(Question.id).where(Question.family_id == question.family_id))
             if any(latest(db, sibling).status == "published" for sibling in siblings):
                 raise ValueError("Withdraw the previously published version first")
-    db.add(Review(question_id=question_id, status=status, operator=operator, note=note))
+    db.add(Review(question_id=question_id, status=status, operator=operator, note=note,
+                  rights_reference=rights_reference))
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["ingest", "approved", "rejected", "published", "withdrawn", "inventory"])
+    parser.add_argument("action", choices=["ingest", "inspect", "approved", "rejected", "published", "withdrawn", "inventory"])
+    parser.add_argument("--rights-reference")
     parser.add_argument("--operator", required=True)
     parser.add_argument("--file", type=Path)
     parser.add_argument("--id", type=UUID)
@@ -201,6 +236,21 @@ def main():
             print(json.dumps(report(db, CAMPAIGN, VERSION), indent=2))
             return
         try:
+            if args.action == "inspect":
+                question = db.get(Question, args.id) if args.id else None
+                if not question:
+                    raise ValueError("Provide a valid question ID")
+                source = db.get(QuestionSource, question.source_id)
+                family = db.get(Family, question.family_id)
+                answer = db.get(PrivateAnswer, question.id)
+                options = db.scalars(select(Option.body).where(Option.question_id == question.id).order_by(Option.position))
+                history = db.scalars(select(Review).where(Review.question_id == question.id).order_by(Review.id))
+                def fields(row):
+                    return {column.name: getattr(row, column.name) for column in row.__table__.columns}
+                print(json.dumps(dict(question=fields(question), family=fields(family), source=fields(source),
+                                      options=list(options), answer=fields(answer), history=[fields(r) for r in history]),
+                                 default=str, indent=2))
+                return
             if args.action == "ingest":
                 if not args.file:
                     parser.error("Provide a private JSON file")
@@ -208,7 +258,7 @@ def main():
                 question_id = ingest(db, item, operator)
             else:
                 question_id = args.id
-                transition(db, question_id, args.action, operator, args.note or "")
+                transition(db, question_id, args.action, operator, args.note or "", args.rights_reference)
             db.flush()
         except ValidationError as exc:
             raise SystemExit("Invalid submission fields: " + ", ".join(

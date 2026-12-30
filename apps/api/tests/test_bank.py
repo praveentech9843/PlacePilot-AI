@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from app import inventory, main, question_bank
 from app.auth import get_db
 from app.bank_models import Question, Review
+from app.blueprint import COUNTS, PER_FORM, TIMING
 from app.database import database_engine
 from app.publication import CAMPAIGN, VERSION, publish, withdraw
 from app.question_bank import Submission, ingest, transition
@@ -105,6 +106,42 @@ def test_lifecycle_and_duplicates(db):
     ]
     with pytest.raises(DBAPIError), db.begin_nested():
         db.execute(update(Question).where(Question.id == key).values(prompt="changed"))
+
+
+def test_original_requires_human_authorization(db):
+    data = payload()
+    data.update(form="A", skill="Arithmetic")
+    data["source"] = dict(origin="original_practice", publisher="PlacePilot AI",
+                          author="technical test", ai_assistance="test", year=date.today().year,
+                          evidence=uuid4().hex, authorization=uuid4().hex, scope="assessment")
+    key = ingest(db, Submission(**data), "submitter")
+    assert inventory.summary(db, CAMPAIGN, VERSION).original_drafts == 1
+    with pytest.raises(ValueError, match="authorization"):
+        transition(db, key, "approved", "reviewer", "review")
+    with pytest.raises(ValueError, match="separate"):
+        transition(db, key, "approved", "submitter", "review", "rights")
+    with pytest.raises(DBAPIError), db.begin_nested():
+        db.add(Review(question_id=key, status="published", operator="operator", note="test"))
+        db.flush()
+    transition(db, key, "approved", "reviewer", "review", "rights")
+    assert inventory.summary(db, CAMPAIGN, VERSION).assessment_families == 0
+    transition(db, key, "published", "operator", "release")
+    assert inventory.summary(db, CAMPAIGN, VERSION).pair_shortage == 123
+    transition(db, key, "withdrawn", "operator", "withdraw")
+    assert inventory.summary(db, CAMPAIGN, VERSION).pair_shortage == 124
+
+
+def test_approved_blueprint(db):
+    assert list(COUNTS.values()) == [15, 15, 15, 15, 2]
+    assert list(TIMING.values()) == [25, 25, 25, 25, 90]
+    assert sum(PER_FORM.values()) == 62
+    assert sum(inventory.pair_shortages(db, CAMPAIGN, VERSION, PER_FORM, set()).values()) == 124
+    for section, difficulty, skill in PER_FORM:
+        for _ in range(2):
+            release(db, {**payload(section), "difficulty": difficulty, "skill": skill})
+    assert inventory.pair_shortages(db, CAMPAIGN, VERSION, PER_FORM, set()) == {}
+    excluded = set(db.scalars(select(Question.family_id).limit(62)))
+    assert sum(inventory.pair_shortages(db, CAMPAIGN, VERSION, PER_FORM, excluded).values()) == 62
 
 
 def test_availability_and_expiry(db, monkeypatch):

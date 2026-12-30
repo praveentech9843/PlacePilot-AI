@@ -162,15 +162,18 @@ function Details({ drive, data, initial, user, profile, state, onError }: Props 
         </form>
         <div className="inventory">
           <h3>Question bank</h3>
-          <p>{drive.inventory.reviewed} reviewed · {drive.inventory.published} published</p>
-          <p>{drive.inventory.assessment_families} assessment families · {drive.inventory.learning_families} for learning</p>
+          <p>{drive.inventory.drafted} drafted · {drive.inventory.reviewed} reviewed · {drive.inventory.published} published</p>
+          {drive.inventory.original_drafts > 0 && <p>{drive.inventory.original_drafts} original PlacePilot practice drafts await human review.</p>}
+          <p>{drive.inventory.assessment_families} available for assessment · {drive.inventory.learning_families} for learning</p>
           <p>{drive.inventory.assessment_families === 0
             ? 'Assessment unavailable. No authorised assessment questions are available yet.'
             : 'Assessment unavailable pending content and evaluation review.'}</p>
           <details>
-            <summary>Assessment families by section</summary>
+            <summary>PlacePilot practice plan · {Object.values(drive.inventory.per_form).reduce((a,b) => a+b, 0)} questions per form</summary>
+            <p>Two comparable forms need {drive.inventory.pair_shortage} more eligible families.</p>
             {drive.claims.filter(c => c.code in drive.inventory.sections).map(c =>
-              <div className="timing" key={c.code}><span>{c.statement}</span><b>{drive.inventory.sections[c.code]}</b></div>)}
+              <div className="timing" key={c.code}><span>{c.statement}</span>
+                <b>{drive.inventory.sections[c.code]} / {2 * drive.inventory.per_form[c.code]}</b></div>)}
           </details>
         </div>
         <details>

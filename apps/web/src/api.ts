@@ -75,6 +75,8 @@ export type Drive = {
   cohort: string; location: string; publisher: string; url: string; reviewed_on: string
   goals: string[]; claims: Claim[]
   inventory: {
+    drafted: number; original_drafts: number; per_form: Record<string, number>
+    minutes: Record<string, number>; pair_shortage: number
     reviewed: number; published: number; assessment_families: number
     learning_families: number; sections: Record<string, number>
   }

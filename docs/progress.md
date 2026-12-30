@@ -1,4 +1,17 @@
-# Phase 4A verification record
+# Phase 4A Extension verification record
+
+The checkpoint was `6296a62649b1eb1ab5471eaac4354b3681cc6c8f`. The [private bank guide](question-bank.md) records the original practice authorization and review process.
+
+| Check | Result |
+| --- | --- |
+| Private content | 124 submitted original drafts, 124 distinct family fingerprints and 124 private answers. Zero human-reviewed, published, rejected, withdrawn or eligible items. The shortage is 124 eligible families. |
+| Comparable forms | 62 each. Both forms have the approved section counts and matching provisional skills and difficulty. Database query returned zero mismatched groups. |
+| AI checks | Separate answer pass checked 120 objective keys and distinct options. Arithmetic, enumeration and reasoning checks included a corrected recurrence. Verbal keys had a second editorial pass. Four Python solutions parsed. Independent enumeration matched four samples and 21 hidden outputs. No solution execution or human approval. |
+| Regression | 50 backend and 12 frontend tests passed. TypeScript, lint and production build passed. |
+| Database | Both databases reached `0005_practice`. Alembic schema check and isolated migration cycle passed. The test database was empty after cleanup. The application retained one user, profile and selection and two sessions. |
+| Browser | Edge passed the isolated journey with zero axe violations and no horizontal overflow in 16 states. The test database displayed zero drafts and the 124-family shortage. Both live health endpoints returned 200. |
+
+## Phase 4A verification record
 
 The Phase 3 checkpoint was `e075e8df1d1932680fc3afe865f490d3887c1278`. Phase 4A adds six private bank tables, operator review and publication commands, family availability checks and a drive summary. The [source review](question-bank.md) found no authorized question material. All six bank tables are empty. A baseline and matched reassessment lack material in all five sections.
 

@@ -1,4 +1,30 @@
-# Phase 4A question verification and publication
+# Question verification and publication
+
+## Phase 4A Extension
+
+The user approved independent original practice drafting. The OpenAI Codex assistant authored and checked the 124 private drafts. Their origin is `original_practice`, publisher is PlacePilot AI and the source record identifies AI assistance. The authorization field records the user’s drafting instruction. The human reviewer must separately establish usage rights and sign off on each version. The original source has no external URL, publication date or human verification date. The TCS page supports the pattern only. These items are PlacePilot practice material with no claim of past exam use or TCS endorsement.
+
+| Section | TCS minutes | PlacePilot questions per form | Drafts across A and B | Eligible |
+| --- | ---: | ---: | ---: | ---: |
+| Numerical ability | 25 | 15 | 30 | 0 |
+| Verbal ability | 25 | 15 | 30 | 0 |
+| Reasoning ability | 25 | 15 | 30 | 0 |
+| Advanced quantitative and reasoning ability | 25 | 15 | 30 | 0 |
+| Advanced coding | 90 | 2 | 4 | 0 |
+| Total | 190 | 62 | 124 | 0 |
+
+The [practice blueprint](../apps/api/app/blueprint.py) assigns one distinct family per skill and difficulty combination in each form. Each objective section has five skills with one easy, one medium and one hard item per skill. Coding uses one medium sequence task and one hard state-tracking task. Each form therefore has 20 easy, 21 medium and 21 hard items. The difficulty labels are provisional editorial judgments. Human review must assess equivalence, ambiguity and conceptual overlap. The matched counts alone cannot establish equivalent difficulty.
+
+The private folder `.private/4a/` contains the five saved batches, validated JSONL files, local preparation and verification scripts and `ids.json` mapping locators to version UUIDs. PostgreSQL holds 124 submitted versions and 124 unique families. All are unavailable for assessment. The pair shortage is 124. No learning items were imported. The catalogue shows aggregate counts only. The CLI reports versions, while the student summary counts distinct families within each status. A family with a new draft and an older reviewed version can appear in both categories.
+
+### Private review
+
+1. Use the local ID map and run `python -m app.question_bank inspect --operator <id> --id <uuid>` from `apps/api` with the virtual environment active. This command prints private material. Use a private terminal without transcript logging. Keep all materials outside Git.
+2. Check the solution independently, all distractors, wording, skill match, difficulty, originality and family independence. Review coding examples, constraints, reference logic and expected outputs. Record a dated human review reference and separate documented authorization for the intended use. The operator must verify the reviewer identity and permission evidence. A supplied label alone cannot authenticate a person.
+3. For original items, add `--rights-reference <authorization-record>` to the approval command below. The database requires a separate reviewer and this reference before publication. The existing `--verified` flag remains mandatory for approval and publication. Keep unapproved items private. Reject failures or withdraw a published item using the existing commands.
+4. Use `python -m app.question_bank inventory --operator audit` to verify status and coverage. The availability check excludes prior exposures and reservations supplied by the caller. Confirm a complete pair before any future allocation. Execution-based evaluator checks await Phase 4B.
+
+## Phase 4A source research
 
 Reviewed **29 December 2026** for `tcs-india-nqt-2026`, version 1, India, graduating batches 2024–2026. The [campaign evidence register](tcs-evidence.md) defines the historical scope. The review checked source identity, campaign fit, question provenance and permission to store, display and evaluate material in PlacePilot. Search and source screening took place outside the bank. No question text or keys were copied.
 
@@ -14,7 +40,7 @@ Reviewed **29 December 2026** for `tcs-india-nqt-2026`, version 1, India, gradua
 
 The [TCS website terms](https://www.tcs.com/who-we-are/legal/legal-disclaimer) limit downloading to personal, non-commercial use and restrict reproduction and distribution. The review found no separate grant for PlacePilot. The terms page provides no confirmed publication date. An official sample establishes sample status only. A verified previous-year item needs independent evidence of actual administration in the claimed year plus reuse rights. Candidate reports require a traceable account, permission from the relevant rights holders and separate review. Unverified materials stay outside the bank. No original or generated practice content was substituted.
 
-## Actual inventory
+## Phase 4A inventory before the extension
 
 The application inventory command returned **0 imported, 0 reviewed, 0 published, 0 rejected, 0 withdrawn and 0 unavailable stored versions**. Screening excluded sources before ingestion. The number of inaccessible external questions is unknown. All five sections lack authorized material.
 
@@ -39,10 +65,10 @@ Run from `apps/api` with the virtual environment Python. The bank has no student
 5. An independent reviewer inspects the source, permission, classification, answer and explanation. Record a decision with `python -m app.question_bank approved --id <uuid> --operator <reviewer> --note <review-reference> --verified`. Use `rejected` with a reason for a failed review. The operator publishes with `published`, the same arguments and explicit confirmation. The checks validate structure and attestations. They cannot independently authenticate a license.
 6. Use `withdrawn` with ID, operator and reason to remove a published version from availability. Keep its evidence and decisions. Withdraw an old version before publishing a successor. Run `python -m app.question_bank inventory --operator audit` to inspect totals. The optional `--test` flag targets the isolated database. A withdrawn campaign or expired permission excludes affected versions.
 
-## Proposed baseline and fresh reassessment
+## Baseline and fresh reassessment
 
 Use the same historical integrated blueprint for both forms. The [official pattern](https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring) gives Foundation 75 minutes and Advanced 115 minutes. The section split is 25, 25, 25, 25 and 90 minutes in the order above. The [evidence register](tcs-evidence.md) explains the Advanced ambiguity. No official item counts, marking rules or hiring thresholds have been inferred.
 
 For each approved section, difficulty and skill combination, let the per-form requirement be **n**. A baseline and matched reassessment require **2n** distinct, eligible assessment families after excluding all prior exposures and outstanding reservations. The availability function returns the missing families per group. Learning items and other versions of a family cannot fill the gap. A complete form requires positive coverage across all five sections. With zero eligible families, every section is short. A numerical target depends on the approved mix.
 
-Future allocation must recheck eligibility transactionally and exclude exposure across assessment, learning, explanations and coaching. Match the version, timing, scope and rubric for comparison. The current check accepts exclusions as input and creates no reservations or attempts. User approval remains necessary for original practice content, per-form counts, difficulty and skill mix, and practice scoring rules. The review workflow does not authorize assessment entry.
+Future allocation must recheck eligibility transactionally and exclude exposure across assessment, learning, explanations and coaching. Match the version, timing, scope and rubric for comparison. The current check accepts exclusions as input and creates no reservations or attempts. The user approved the original drafts and per-form counts. Human review of the difficulty and skill mix and approval of practice scoring rules remain pending. The review workflow does not authorize assessment entry.

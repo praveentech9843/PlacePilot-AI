@@ -1,6 +1,6 @@
 # Phase-wise implementation plan
 
-**Current boundary — Phase 4A only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
+**Current boundary — Phase 4A Extension only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
 
 ## Phase 0 — Product definition
 
@@ -50,7 +50,7 @@ Exit when each displayed fact opens its source, the closed campaign is labeled h
 
 ### Phase 4 — Content and evaluation preparation
 
-Phase 4A delivers [source verification, the private bank and availability checks](question-bank.md). The authorized inventory is empty. Phase 4B and evaluation work require separate authorization. The full Phase 4 exit criteria below remain outstanding.
+Phase 4A Extension adds [124 private original drafts and the two-form blueprint](question-bank.md). The 62-item structure is approved. Human review and usage authorization remain pending for every item. Phase 4B and evaluation work require separate authorization. The full Phase 4 exit criteria below remain outstanding.
 
 Define the practice blueprint, content rights process, independent item families, explanations, rubrics, timing modes and reviewed evaluator contracts. Prepare authorized content and an isolated coding runner. Define the minimum evidence rule for recurring patterns.
 
@@ -114,6 +114,6 @@ Phases indicate primary delivery and significant follow-up work. Quality require
 | Decide before | Question | Proposed starting point |
 | --- | --- | --- |
 | Phase 2 | Which mail service, age scope, data retention and deletion windows apply? | Use server-managed sessions. Resolve the remaining policies before collecting real student data. Keep AI consent off by default. |
-| Phase 4 | Who reviews content and rights? What item counts, difficulty mix, rubric, evidence minimum, accommodations, coding languages and execution service are appropriate? | Use reviewed original or licensed practice material. Keep all unsupported employer details unknown. |
+| Phase 4 | Who reviews content and rights? What rubric, evidence minimum, accommodations, coding languages and execution service are appropriate? | Review the provisional difficulty assignments and skill matches before publication. Keep unsupported employer details unknown. |
 | Phase 7 | Which AI provider, budget, region and conversation retention policy are acceptable? | Use a replaceable provider and minimal context. Preserve a full non-AI preparation path. |
 | Phase 9 | What pilot size, deployment environment, service targets and support ownership apply? | Confirm capacity and operational budgets with the pilot owner before release testing. |

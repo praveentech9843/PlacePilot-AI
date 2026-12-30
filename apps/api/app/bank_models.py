@@ -13,7 +13,12 @@ class QuestionSource(Base):
     __tablename__ = "question_sources"
     __table_args__ = (
         ForeignKeyConstraint(["campaign", "drive_version"], ["drive_profiles.campaign", "drive_profiles.version"]),
-        CheckConstraint("origin IN ('official_sample','verified_previous_year','candidate_reported')", name="ck_origin"),
+        CheckConstraint("origin IN ('official_sample','verified_previous_year','candidate_reported','original_practice')", name="ck_origin"),
+        CheckConstraint(
+            "(origin = 'original_practice' AND url IS NULL AND author IS NOT NULL AND ai_assistance IS NOT NULL "
+            "AND verified_on IS NULL AND published_on IS NULL) OR "
+            "(origin <> 'original_practice' AND url IS NOT NULL AND verified_on IS NOT NULL "
+            "AND author IS NULL AND ai_assistance IS NULL)", name="ck_source_provenance"),
         CheckConstraint("scope IN ('assessment','learning')", name="ck_rights_scope"),
         CheckConstraint("expires_on IS NULL OR expires_on >= verified_on", name="ck_rights_expiry"),
     )
@@ -21,12 +26,14 @@ class QuestionSource(Base):
     campaign: Mapped[str]
     drive_version: Mapped[int]
     origin: Mapped[str]
-    url: Mapped[str]
+    url: Mapped[str | None]
+    author: Mapped[str | None]
+    ai_assistance: Mapped[str | None]
     publisher: Mapped[str]
     published_on: Mapped[date | None]
     year: Mapped[int]
     evidence: Mapped[str]
-    verified_on: Mapped[date]
+    verified_on: Mapped[date | None]
     authorization: Mapped[str]
     scope: Mapped[str]
     expires_on: Mapped[date | None]
@@ -52,12 +59,14 @@ class Question(Base):
     __table_args__ = (
         UniqueConstraint("family_id", "revision"),
         CheckConstraint("revision > 0", name="ck_question_revision"),
+        CheckConstraint("form IN ('A','B')", name="ck_question_form"),
         CheckConstraint("format IN ('mcq','coding')", name="ck_question_format"),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     family_id: Mapped[UUID] = mapped_column(ForeignKey("question_families.id"))
     source_id: Mapped[UUID] = mapped_column(ForeignKey("question_sources.id"))
     revision: Mapped[int]
+    form: Mapped[str | None] = mapped_column(String(1))
     locator: Mapped[str]
     fingerprint: Mapped[str] = mapped_column(String(64), unique=True)
     format: Mapped[str]
@@ -99,4 +108,5 @@ class Review(Base):
     status: Mapped[str]
     operator: Mapped[str]
     note: Mapped[str]
+    rights_reference: Mapped[str | None]
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
