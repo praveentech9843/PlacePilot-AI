@@ -1,0 +1,135 @@
+.assessment { width: min(1180px, 94%); margin: auto; padding-bottom: 48px; color: #193328; line-height: 1.55; overflow-wrap: anywhere }
+.assessment.exam { width: min(1400px, 94%) }
+.exam-head, .exam-row, .section-heading, .history-row, .action-row, .score-row, .clock, .line-action,
+.assessment h2, .assessment h3, .notice strong, .save-state, .history-row span, .legend, .legend span {
+  display: flex; align-items: center; gap: 10px
+}
+.exam-head, .exam-row, .section-heading, .history-row, .score-row { justify-content: space-between }
+.exam-head, .action-row, .section-heading, .legend { flex-wrap: wrap }
+.exam-head { padding: 16px 0; border-bottom: 1px solid var(--line); margin-bottom: 26px }
+.exam .exam-head { position: sticky; top: 0; z-index: 5; background: var(--color-ivory) }
+.exam :is(button, input, #question, .cm-content) { scroll-margin-top: 140px }
+.exam-head .brand { font-size: 24px }
+.exam-head a, .line-action, .notice button, .notice a { color: var(--green); font-weight: 650; min-height: 42px; display: inline-flex; align-items: center }
+.exam-head a:hover, .line-action:hover, .notice button, .notice a { text-decoration: underline }
+.action-row { gap: 12px 22px }
+.assessment h1 { font-size: clamp(32px, 4vw, 54px) }
+.assessment h2, .reflection summary { font-size: clamp(23px, 2.3vw, 30px) }
+.assessment h3 { font-size: 22px; padding-top: 8px }
+.assessment .eyebrow { font-size: 12px; letter-spacing: .21em }
+.assessment .subtle, .score-row p, .history-row p { color: var(--muted); font-size: 15px }
+.paper, .exam-banner {
+  background: #fffdf9; border: 1px solid var(--line); border-radius: 22px; min-width: 0;
+  padding: clamp(20px, 2.4vw, 36px); box-shadow: 0 6px 22px #40311a06
+}
+.paper > * + *, .reflection fieldset > * + * { margin-top: 16px }
+.assessment > .paper { margin-top: 22px }
+.exam-banner {
+  background: linear-gradient(100deg, #072f24 25%, #082f24ed 45%, #082f2430 80%), url('./assets/study.jpg') right 43% / 64% auto no-repeat, #072f24;
+  color: #fffaf0; padding: clamp(28px, 4vw, 54px); border: 0
+}
+.exam-banner h1 { color: inherit; margin: 10px 0 14px }
+.exam-banner .eyebrow, .exam-banner .action-row { color: #f5d18b }
+.exam-banner .action-row, .score-banner > p { margin-top: 22px; font-weight: 650 }
+.exam-banner > * { max-width: 65% }
+.brief-grid, .work-grid { display: grid; gap: 22px; grid-template-columns: 1.12fr 1fr; margin-top: 22px }
+.assessment table { width: 100%; text-align: left }
+.assessment th, .assessment td { padding: 13px 5px; border-bottom: 1px solid var(--line); font-weight: 500 }
+.assessment thead th { color: var(--muted); font-size: 14px; font-weight: 700 }
+.assessment td, .assessment th:not(:first-child) { text-align: right }
+.notice { padding: 14px 18px; border-radius: 12px; background: #fbefd8; color: #594118; margin-block: 16px }
+.notice ul { list-style: disc; padding-left: 20px; margin-top: 8px }
+.notice li + li { margin-top: 6px }
+.history-row, .score-row { padding: 15px 0; border-top: 1px solid var(--line); flex-wrap: wrap; gap: 12px }
+.history-row span:last-child { text-transform: capitalize }
+.score-row > div { flex: 1; min-width: min(260px,100%) }
+.score-row meter { width: 35%; height: 20px }
+.score-row strong { min-width: 92px; text-align: right }
+.score-row meter::-webkit-meter-optimum-value { background: var(--green) }
+.assessment summary { font-weight: 700; cursor: pointer; color: var(--green) }
+.reflection summary { font-family: var(--font-display) }
+.reflection label, .reflection textarea, .reflection select { display: block; width: 100% }
+.reflection textarea, .reflection select { margin-top: 6px; padding: 12px; border: 1px solid #857d69; border-radius: 10px }
+.reflection textarea { min-height: 140px }
+.clock { color: #fffaf0; background: var(--green); border-radius: 12px; padding: 10px 18px; font-size: 23px; font-weight: 650; font-variant-numeric: tabular-nums }
+.clock svg { color: #facf83 }
+.section-heading { margin: 34px 0 24px }
+.section-heading h1 { margin-top: 6px; font-size: clamp(31px, 3.5vw, 46px) }
+.section-count { min-width: 190px; font-size: 15px; font-weight: 600 }
+.section-count progress { display: block; margin-top: 9px; height: 7px; border-radius: 20px; width: 100%; overflow: hidden; accent-color: var(--green) }
+.section-count progress::-webkit-progress-bar { background: #e4dece }
+.section-count progress::-webkit-progress-value { background: var(--green) }
+.work-grid { grid-template-columns: minmax(0,1fr) clamp(306px, 28vw, 372px); align-items: start }
+.question-panel .exam-row { padding-bottom: 18px; border-bottom: 1px solid var(--line) }
+.prompt { margin: 26px 0; font-size: 20px; white-space: pre-wrap; line-height: 1.65 }
+.save-state { font-weight: 600; font-size: 14px; gap: 4px }
+.save-state svg, .line-action svg { width: 18px; height: 18px }
+.answers { display: grid; gap: 12px; min-width: 0 }
+.answers label {
+  border: 1px solid #c9c5b9; border-radius: 13px; cursor: pointer; padding: 16px;
+  display: flex; align-items: center; gap: 16px; background: white; white-space: pre-wrap
+}
+.answers input { width: 20px; height: 20px; accent-color: var(--green); flex-shrink: 0 }
+.answers label:has(:checked) { background: #eef2e7; border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green) }
+.line-action[aria-pressed=true] { color: #71460d; background: #ffefc9; padding-inline: 12px; border-radius: 10px }
+.palette { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-block: 24px }
+.palette button {
+  position: relative; border-radius: 10px; border: 1px solid #938e80; background: white;
+  min-height: 42px; font-weight: 650; font-variant-numeric: tabular-nums
+}
+.palette .answered, .legend span:first-child::before { background: var(--green); color: white }
+.palette .unsaved, .legend span:nth-child(3)::before { background: #f8d594; border-style: dashed }
+.palette [aria-current] { box-shadow: 0 0 0 2px white, 0 0 0 4px #997025 }
+.palette svg { position: absolute; top: -6px; right: -4px; color: #70470b; background: #ffe4ad; border-radius: 3px }
+.legend { font-size: 14px; gap: 10px 16px; margin: 20px 0 }
+.legend span { gap: 6px }
+.legend span:not(:last-child)::before { content: ''; width: 14px; height: 14px; border: 1px solid #938e80; border-radius: 4px }
+.navigator .btn { width: 100% }
+.steps { grid-column: 1 }
+.coding { grid-template-columns: minmax(0, .9fr) minmax(0,1.1fr) }
+.coding .navigator { grid-column: 1 / -1; display: flex; gap: 20px; align-items: center; flex-wrap: wrap }
+.coding .navigator > * { margin: 0 }
+.coding .palette { grid-template-columns: repeat(2,44px) }
+.coding .navigator .btn { width: auto; margin-left: auto }
+.coding .steps { grid-column: 1 / -1 }
+.coding .prompt { font-size: 17px }
+.coding .prompt h3 { margin: 14px 0 6px }
+.coding pre { padding: 12px; background: #f3f1e8; border-radius: 8px; white-space: pre-wrap }
+.python-editor { border: 1px solid #aba797; border-radius: 10px; overflow: hidden }
+.python-editor .cm-editor { height: clamp(300px, 45vh, 600px); font-size: 16px; background: #fff }
+.python-editor:focus-within { outline: 3px solid #93701c; outline-offset: 2px }
+.python-editor .cm-scroller { overflow: auto }
+.review { margin: auto; width: min(94%,520px); color: var(--green) }
+.review::backdrop { background: #072f2466 }
+@media(max-width: 900px) {
+  .brief-grid, .work-grid { grid-template-columns: minmax(0,1fr) }
+  .navigator { grid-row: auto }
+  .work-grid:not(.coding) .steps { grid-row: 2 }
+  .coding .steps { grid-row: 3 }
+  .palette { grid-template-columns: repeat(auto-fit, minmax(45px, 1fr)) }
+  .exam-target { display: none }
+  .exam-banner > * { max-width: 80% }
+}
+@media(max-width: 640px) {
+  .assessment, .assessment.exam { width: calc(100% - 28px) }
+  .paper, .exam-banner { padding: 18px; border-radius: 16px }
+  .exam-banner { background: linear-gradient(110deg, #072f24, #164936); padding: 24px 20px }
+  .exam-banner > * { max-width: 100% }
+  .exam-head .brand { font-size: 19px }
+  .exam-head .brand svg { width: 1.9em }
+  .exam .exam-head { padding: 8px 0 }
+  .exam .exam-head .action-row { flex: 1; justify-content: space-between }
+  .exam .exam-head .brand { width: 100% }
+  .exam-head { margin-bottom: 16px; gap: 8px }
+  .clock { font-size: 18px; padding: 8px 11px }
+  .section-heading { margin: 20px 0 }
+  .section-count { width: 100% }
+  .assessment .action-row { gap: 8px 14px }
+  .assessment th, .assessment td { padding: 10px 3px; font-size: 14px }
+  .assessment thead th { font-size: 12px }
+  .palette { grid-template-columns: repeat(5, minmax(0,1fr)) }
+  .prompt { font-size: 18px }
+  .score-row > div { flex-basis: 100% }
+  .score-row meter { flex: 1 }
+  .coding .navigator .btn { width: 100% }
+}

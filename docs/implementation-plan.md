@@ -1,6 +1,6 @@
 # Phase-wise implementation plan
 
-**Current boundary — Phase 5A only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
+**Current boundary — Phase 5B only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
 
 ## Phase 0 — Product definition
 

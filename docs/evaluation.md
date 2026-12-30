@@ -1,4 +1,10 @@
-# Phase 4B evaluation and Python runner
+# Evaluation and Python runner
+
+## Practice progression proposal
+
+`placepilot-progression-v1` proposes an interview preparation pathway at 60/100 or above and a diagnosis and focused preparation pathway below 60/100. The rule applies only to finalized PlacePilot practice marks under the compatible 100-mark policy. It has no standing as a TCS shortlist cutoff or hiring prediction.
+
+The proposal is inactive. Activation requires explicit owner approval and a dated independent review identifying the policy version, scoring compatibility, threshold, evidence, reviewer and decision. Keep these records private. This release displays the proposal without assigning students a pathway. Interview reflection is optional for every finalized result. Diagnosis and AI mentoring remain unavailable.
 
 ## PlacePilot practice policy
 
@@ -37,6 +43,6 @@ The [runner](../apps/api/app/runner.py) creates a fresh container for each case,
 
 1. Use the private ID map and inspection command in the [question bank guide](question-bank.md). Review each item independently. Check options, explanations, rights, family independence and the matched forms. For coding, inspect case coverage, boundaries, reference logic and outputs. Record evidence and authorization through the existing operator workflow. Reference verification confers no approval.
 2. Review the exact policy, including the case mix and rounding. The authorized operator can record an actual decision in `.private/4b/policy-review.json` with fields `version`, `sha256`, `decision`, `reviewer` and `evidence`. The approval value is `approved`. Use the SHA-256 of `apps/api/app/scoring.py`. An absent, malformed or mismatched record leaves the policy pending. Protect the local file and independently verify the reviewer and evidence. The file is an operator record, not a signed identity.
-3. Check the current inventory and both disjoint forms. The catalogue shows eligibility, content review coverage, policy review, evaluator availability and the last local runner verification. Phase 4B keeps assessment entry disabled. The verified runner alone cannot release a drive.
+3. Check the current inventory and both disjoint forms. The catalogue shows eligibility, content review coverage, policy review, evaluator availability and the last local runner verification. Follow the [local pilot checklist](assessment-api.md#local-pilot-checklist) to verify the remaining admission gates.
 
 The reference command reads the database in a read-only transaction. It runs the four private drafts with their samples and hidden cases and prints aggregate verdicts only. No student data or attempts are created.

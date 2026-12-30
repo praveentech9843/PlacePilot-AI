@@ -22,7 +22,7 @@ function Navigation({ close, saved }: { close?: () => void; saved: boolean }) {
       <House />Home
     </Link>
     <Link to="/drives" aria-current={!home ? 'page' : undefined} onClick={close}><Landmark />Company drives</Link>
-    {saved ? <Link to="/drives" onClick={close}><Calendar />My drive</Link>
+    {saved ? <Link to="/assessment" onClick={close}><Calendar />My drive</Link>
       : <span aria-disabled="true"><Calendar />My drive<LockKeyhole aria-label="Unavailable" /></span>}
     <a href="/dashboard#mentor" onClick={close}><UsersRound />Mentor</a>
     <a href="/dashboard#progress" onClick={close}><ChartNoAxesColumnIncreasing />Progress</a>
@@ -69,7 +69,7 @@ export function Dashboard({ user, profile, onError }: {
         <Brand />
         <span className="crumb"><House /><ChevronRight />{home ? 'Your preparation' : 'Company drives'}</span>
         <span className="greeting">Welcome, {user.full_name.split(' ')[0]}<span> · Class of {profile.graduation_year}</span></span>
-        {home ? <Link className="btn" to="/drives">View drive <ArrowRight /></Link>
+        {home ? <Link className="btn" to={active ? '/assessment' : '/drives'}>View drive <ArrowRight /></Link>
           : <Link className="btn" to="/dashboard">Home <ArrowRight /></Link>}
       </header>
       {!home ? <Drives state={state} user={user} profile={profile} onError={onError} /> : <>
@@ -91,10 +91,10 @@ export function Dashboard({ user, profile, onError }: {
         </section>
         <section className="progress card" id="progress" tabIndex={-1}>
           <h2>Your progress</h2>
-          <div><Books /><p>No assessment completed yet.</p></div>
+          <div><Books /><Link className="guide-link" to="/assessment">View assessment history</Link></div>
         </section>
         <section className="mentor card" id="mentor" tabIndex={-1}>
-          <Sparkles /><div><h2>Your personal mentor</h2><p>Available after assessment</p></div>
+          <Sparkles /><div><h2>Your personal mentor</h2><p>Mentoring is not yet available.</p></div>
         </section>
       </div>
       </>}

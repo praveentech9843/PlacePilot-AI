@@ -8,7 +8,8 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import select
 
 from app import assessment
-from app.assessment_models import Allocation, Attempt, IntegrityEvent, Job, Receipt, Response, Result, Section
+from app.assessment_models import Allocation, Attempt, IntegrityEvent, Job, Receipt, Reflection, Response, Result
+from app.models import StudentProfile
 from app.auth import Current, DB, Writer
 from app.bank_models import Option, Question
 from app.errors import ApiError, Error
@@ -79,7 +80,7 @@ class Window(BaseModel):
     items: list[Item]
 
 
-class Snapshot(BaseModel):
+class Entry(BaseModel):
     id: UUID
     campaign: str
     version: int
@@ -88,6 +89,20 @@ class Snapshot(BaseModel):
     state: Literal["active", "submitted", "evaluating", "evaluated", "abandoned", "interrupted"]
     revision: int
     started_at: datetime
+    skill_focus: str | None
+
+
+class History(BaseModel):
+    attempts: list[Entry]
+    blockers: list[str]
+
+
+class Notes(Input):
+    skill: str = Field(min_length=1, max_length=64)
+    notes: str = Field(max_length=3000)
+
+
+class Snapshot(Entry):
     server_time: datetime
     section: Window | None
     receipt: Ticket | None
@@ -160,11 +175,44 @@ def snapshot(db: DB, attempt: Attempt) -> Snapshot:
     assessment.advance(db, attempt, at)
     result = Snapshot(id=attempt.id, campaign=attempt.campaign, version=attempt.version, goal=attempt.goal,
                       policy=attempt.policy, state=attempt.state, revision=attempt.revision,
-                      server_time=at, started_at=attempt.started_at,
+                      server_time=at, started_at=attempt.started_at, skill_focus=attempt.skill_focus,
                       section=window(db, attempt) if attempt.state == "active" else None,
                       receipt=ticket(db, attempt))
     db.commit()
     return result
+
+
+@router.get("")
+def history(principal: Current, db: DB) -> History:
+    owner = principal.user.id
+    active = assessment.active(db, owner)
+    if active:
+        assessment.advance(db, active, assessment.now(db))
+    rows = db.scalars(select(Attempt).where(Attempt.user_id == owner).order_by(Attempt.started_at.desc()))
+    entries = [Entry.model_validate(row, from_attributes=True) for row in rows]
+    reasons = assessment.blockers(db, owner)
+    db.commit()
+    return History(attempts=entries, blockers=reasons)
+
+
+@router.get("/{attempt_id}/reflection")
+def reflection(attempt_id: UUID, principal: Current, db: DB) -> Notes | None:
+    assessment.owned(db, principal, attempt_id)
+    row = db.get(Reflection, attempt_id)
+    return Notes.model_validate(row, from_attributes=True) if row else None
+
+
+@router.put("/{attempt_id}/reflection")
+def reflect(attempt_id: UUID, data: Notes, principal: Writer, db: DB) -> Notes:
+    attempt = assessment.owned(db, principal, attempt_id)
+    if attempt.state != "evaluated":
+        raise ApiError(409, "result_pending", "Wait for a finalized assessment.")
+    profile = db.get(StudentProfile, principal.user.id)
+    if "\0" in data.notes or data.skill not in [attempt.skill_focus, *profile.technical_skills]:
+        raise ApiError(422, "invalid_input", "Check your notes and skill.")
+    db.merge(Reflection(attempt_id=attempt_id, **data.model_dump()))
+    db.commit()
+    return data
 
 
 @router.post("")

@@ -40,6 +40,14 @@ class Attempt(Base):
     cursor: Mapped[int] = mapped_column(default=1)
 
 
+class Reflection(Base):
+    __tablename__ = "interview_reflections"
+    attempt_id: Mapped[UUID] = mapped_column(ForeignKey("assessment_attempts.id", ondelete="CASCADE"),
+                                            primary_key=True)
+    skill: Mapped[str] = mapped_column(String(64))
+    notes: Mapped[str] = mapped_column(String(3000))
+
+
 class Section(Base):
     __tablename__ = "attempt_sections"
     __table_args__ = (

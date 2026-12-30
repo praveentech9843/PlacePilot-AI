@@ -1,3 +1,18 @@
+# Phase 5B verification record
+
+Starting checkpoint `a771297cb69d3e7460c4f6bc4fb4d4650da80605`. The [assessment guide](assessment-api.md) documents student recovery, admission checks and operator review. [Practice progression v1](evaluation.md#practice-progression-proposal) awaits explicit approval and recorded review.
+
+| Check | Result |
+| --- | --- |
+| Backend | 69 tests passed with `python -m pytest -q --tb=short`. Coverage includes admission, concurrent writes, ownership, deadlines, duplicate submission, worker retry, hidden answers and separate reflections. |
+| Web | 14 tests passed. TypeScript, ESLint and the production build passed. The local API and status proxy returned 200 at 1280 and 360 px. |
+| Regression | `python -m tests.browser_flow` passed all 17 inspected states, including the blocked briefing. Edge reported zero axe violations or horizontal overflow. |
+| Database | Both databases reached `0007_reflection` with clean Alembic checks. The application retained one account, profile and selection, three sessions and 124 drafts. Both databases had zero attempts, reflections, grading jobs and results. The isolated test service had no residual accounts, questions or temporary schemas. |
+| Assessment | `python -m tests.assessment_browser` reached a finalized result through the real API, separate worker and verified Docker runner. It tested MCQ and Python persistence, flags, navigation, a revoked session followed by login, offline recovery, section lock, deadline advancement, submission, pending grading, results, history and saved notes. An earlier login test exposed a redirect race. The return to the active question passed after consolidating the route decision. |
+| Browser observations | Edge recorded fullscreen exit and connection interruption. The test dispatched a visibility-change event and verified persistence. Eight assessment captures at 390 and 1440 px had zero axe violations and zero horizontal overflow. |
+| Test scope | The isolated schema used technical markers, process-local test policy checks and a five-second second section. Screenshots in `.artifacts/technical-*.png` represent this test only. All scoring came from the evaluator. Public sample execution remains unavailable. |
+| Release | The application has 124 private drafts, zero reviewed or published families and a shortage of 124. The scoring policy awaits human approval. Runner verification is recorded. The application grading worker is stopped. Student entry remains locked. |
+
 # Phase 5A verification record
 
 The starting checkpoint was `ce2c0b61be84535f50b8c6e0fd9b5c3e291f008a`. See the [assessment API](assessment-api.md) for the strict drive policy, contracts and worker instructions.

@@ -2,11 +2,11 @@
 
 PlacePilot AI will help students practice a specific company's placement drive, understand where they struggled, and check whether targeted preparation helped on fresh material.
 
-**Phase 5A** adds the [timed placement drive backend](docs/assessment-api.md), durable submissions and a separate grading worker using the [Phase 4B evaluator](docs/evaluation.md). The 100-mark PlacePilot policy and all 124 private drafts await human review. Assessment entry remains locked. See the [private review workflow](docs/question-bank.md).
+**Phase 5B** adds the [student assessment experience](docs/assessment-api.md). Select a target and open **My drive** for the briefing and personal history. The timed workspace includes server saves, Python editing and review. Finalized results include section and skill evidence with separate optional interview notes. The 100-mark policy and all 124 private drafts await review. Entry is locked. See the [local pilot checklist](docs/assessment-api.md#local-pilot-checklist).
 
 Follow the [setup guide](docs/setup.md), then open [PlacePilot AI](http://127.0.0.1:5173). Create an account and complete the profile to enter the dashboard. The [service check](http://127.0.0.1:5173/status) remains available independently.
 
-Verification passed with 69 backend tests, 12 frontend tests, lint, TypeScript, the production build and Alembic checks on both databases at `0006_drive`. See the [verification record](docs/progress.md), [catalogue and publication guide](docs/catalogue.md) and [design system](docs/design/README.md).
+See the [verification record](docs/progress.md), [catalogue and publication guide](docs/catalogue.md) and [design system](docs/design/README.md).
 
 ## Reading guide
 

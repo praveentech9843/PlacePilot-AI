@@ -4,6 +4,7 @@ import { accounts, ApiError, type Identity, type Profile } from './api'
 import { AccountForm, ProfileForm, SignOut } from './Forms'
 import { Brand, Dashboard } from './Dashboard'
 import { Status } from './Status'
+import { Assessment } from './Assessment'
 
 type Session = { user: Identity; profile: Profile | null }
 
@@ -16,7 +17,7 @@ export function App() {
       '/dashboard': 'Your preparation', '/status': 'Service status',
       '/drives': 'Company drives',
     }
-    document.title = (titles[pathname] ?? 'Home') + ' | PlacePilot AI'
+    document.title = (pathname.startsWith('/assessment') ? 'Placement assessment' : titles[pathname] ?? 'Home') + ' | PlacePilot AI'
     window.scrollTo(0, 0)
     document.querySelector('h1')?.focus()
   }, [pathname])
@@ -50,7 +51,7 @@ function StudentApp() {
   const endSession = useCallback((message: string) => {
     setSession(null)
     setNotice(message)
-    navigate('/login', { replace: true })
+    navigate('/login', { replace: true, state: { returnTo: window.location.pathname } })
   }, [navigate])
 
   const privateError = useCallback((error: unknown) => {
@@ -84,6 +85,7 @@ function StudentApp() {
     }
   }, [session])
 
+  const location = useLocation()
   if (session === undefined) return (
     <main className="waiting"><Brand />
       {failure ? <><p role="alert">{failure}</p>
@@ -97,7 +99,6 @@ function StudentApp() {
       const profile = await accounts.profile()
       setNotice('')
       setSession({ user, profile })
-      navigate(profile ? '/dashboard' : '/onboarding', { replace: true })
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) endSession(error.message)
       else {
@@ -111,12 +112,15 @@ function StudentApp() {
     <Routes>
       <Route path="/login" element={<AccountForm key="login" notice={notice} enter={enter} />} />
       <Route path="/register" element={<AccountForm key="register" register enter={enter} />} />
-      <Route path="*" element={<Navigate replace to="/login" />} />
+      <Route path="*" element={<Navigate replace to="/login" state={{ returnTo: location.pathname }} />} />
     </Routes>
   )
 
   const { user, profile } = session
   const home = profile ? '/dashboard' : '/onboarding'
+  const destination = location.state?.returnTo
+  const resume = profile && location.pathname === '/login' && typeof destination === 'string'
+    && /^\/assessment(\/[a-f0-9-]+)?$/.test(destination)
   async function save(fields: Profile) {
     try {
       const updated = await accounts.save(fields, user.csrf_token)
@@ -139,7 +143,8 @@ function StudentApp() {
         element={<ProfileForm user={user} profile={profile} save={save} />} />
       {profile && <Route path="/dashboard" element={<Dashboard user={user} profile={profile} onError={privateError} />} />}
       {profile && <Route path="/drives" element={<Dashboard user={user} profile={profile} onError={privateError} />} />}
-      <Route path="*" element={<Navigate replace to={home} />} />
+      {profile && <Route path="/assessment/:id?" element={<Assessment key={location.pathname} user={user} profile={profile} onError={privateError} />} />}
+      <Route path="*" element={<Navigate replace to={resume ? destination : home} />} />
     </Routes>
   )
 }

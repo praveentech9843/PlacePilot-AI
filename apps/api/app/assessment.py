@@ -155,6 +155,47 @@ def choose(db: Session, owner: UUID) -> list[tuple[Question, Family]]:
     return [(q, family) for q, family, _ in rows]
 
 
+def checked_target(db: Session, profile: StudentProfile, lock: bool) -> Selection:
+    target = db.get(Selection, profile.user_id, with_for_update=lock)
+    if not target or (target.skill_focus and target.skill_focus not in profile.technical_skills):
+        raise ApiError(409, "target_missing", "Select a current preparation target.")
+    drive = db.get(Drive, (target.campaign, target.version), with_for_update=lock)
+    source = db.get(Source, drive.source_id) if drive else None
+    timings = dict(db.execute(select(Claim.code, Claim.minutes).where(
+        Claim.source_id == source.id, Claim.code.in_(TIMING))).all()) if source else {}
+    if (not drive or drive.withdrawn_at or (target.campaign, target.version) != (CAMPAIGN, VERSION)
+            or not source or source.url != URL or source.publisher != PUBLISHER or timings != TIMING):
+        raise ApiError(409, "drive_unavailable", "The reviewed campaign is unavailable.")
+    return target
+
+
+def blockers(db: Session, owner: UUID) -> list[str]:
+    reasons = []
+    profile = db.get(StudentProfile, owner)
+    if not profile:
+        return ["profile_missing"]
+    try:
+        checked_target(db, profile, lock=False)
+    except ApiError as error:
+        reasons.append(error.code)
+    if db.scalar(select(Exposure.family_id).where(Exposure.user_id == owner).limit(1)):
+        reasons.append("reassessment_unavailable")
+    else:
+        try:
+            choose(db, owner)
+        except ApiError as error:
+            reasons.append(error.code)
+    if not scoring.policy_reviewed():
+        reasons.append("policy_pending")
+    if not callable(evaluate_form):
+        reasons.append("evaluator_unavailable")
+    if not runner.recorded_verification():
+        reasons.append("runner_unverified")
+    if not worker_available(db):
+        reasons.append("worker_unavailable")
+    return reasons
+
+
 def start(db: Session, principal: Principal) -> Attempt:
     owner = principal.user.id
     profile = db.get(StudentProfile, owner, with_for_update=True)
@@ -166,16 +207,7 @@ def start(db: Session, principal: Principal) -> Attempt:
         advance(db, existing, at)
         bind(db, existing, principal, at)
         return existing
-    target = db.get(Selection, owner, with_for_update=True)
-    if not target or (target.skill_focus and target.skill_focus not in profile.technical_skills):
-        raise ApiError(409, "target_missing", "Select a current preparation target.")
-    drive = db.get(Drive, (target.campaign, target.version), with_for_update=True)
-    source = db.get(Source, drive.source_id) if drive else None
-    timings = dict(db.execute(select(Claim.code, Claim.minutes).where(
-        Claim.source_id == source.id, Claim.code.in_(TIMING))).all()) if source else {}
-    if (not drive or drive.withdrawn_at or (target.campaign, target.version) != (CAMPAIGN, VERSION)
-            or not source or source.url != URL or source.publisher != PUBLISHER or timings != TIMING):
-        raise ApiError(409, "drive_unavailable", "The reviewed campaign is unavailable.")
+    target = checked_target(db, profile, lock=True)
     if not scoring.policy_reviewed():
         raise ApiError(409, "policy_pending", "Scoring policy review is pending.")
     selected = choose(db, owner)

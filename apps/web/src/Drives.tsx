@@ -165,7 +165,7 @@ function Details({ drive, data, initial, user, profile, state, onError }: Props 
           <p>{drive.inventory.drafted} drafted · {drive.inventory.reviewed} reviewed · {drive.inventory.published} published</p>
           {drive.inventory.original_drafts > 0 && <p>{drive.inventory.original_drafts} original PlacePilot practice drafts await human review.</p>}
           <p>{drive.inventory.assessment_families} available for assessment · {drive.inventory.learning_families} for learning</p>
-          <p><strong>Assessment unavailable</strong></p>
+          {saved && <Link className="btn" to="/assessment">Assessment briefing <ArrowRight /></Link>}
           <p>Content review · {drive.inventory.content_reviewed ? 'Complete' : 'Pending'}</p>
           <p>PlacePilot scoring policy · {drive.inventory.policy_reviewed ? 'Reviewed' : 'Awaiting review'}</p>
           <p>Evaluator · {drive.inventory.evaluator_available ? 'Available' : 'Unavailable'}</p>

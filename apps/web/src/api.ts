@@ -10,6 +10,20 @@ export type Profile = {
 }
 
 const errors: Record<string, string> = {
+  target_locked: 'Finish your active assessment before changing your target.',
+  target_missing: 'Choose a target and check that your skill focus is still in your profile.',
+  profile_missing: 'Complete your profile first.',
+  policy_pending: 'The PlacePilot scoring policy awaits independent review.',
+  inventory_shortage: 'Two complete, independently reviewed and published forms are required.',
+  evaluator_unavailable: 'The evaluator is unavailable.',
+  evaluation_unavailable: 'The grading service is unavailable. Check readiness again.',
+  runner_unverified: 'The Python runner needs verification.',
+  worker_unavailable: 'No grading worker has a current verification.',
+  reassessment_unavailable: 'A fresh assessment is not available yet.',
+  session_conflict: 'Another session holds this assessment. Sign out there or wait for it to expire, then resume here.',
+  stale_attempt: 'The section ended or another save took precedence. Your last change was rejected.',
+  attempt_missing: 'This assessment is unavailable for your account.',
+  invalid_answer: 'The server rejected this response. Check your answer.',
   drive_unavailable: 'This version is unavailable. Refresh the catalogue to see the latest information.',
   invalid_target: 'Choose a goal listed for this drive.',
   invalid_skill: 'Choose a skill from your profile.',
@@ -31,7 +45,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, method = 'GET', data?: object, csrf?: string): Promise<T> {
+export async function request<T>(path: string, method = 'GET', data?: object, csrf?: string): Promise<T> {
   const headers = new Headers()
   if (data) headers.set('Content-Type', 'application/json')
   if (csrf) headers.set('X-CSRF-Token', csrf)
@@ -42,8 +56,8 @@ async function request<T>(path: string, method = 'GET', data?: object, csrf?: st
       signal: AbortSignal.timeout(15000),
     })
     if (response.status === 204) return undefined as T
-    const body = await response.json().catch(() => null)
-    if (!response.ok || !body) throw new ApiError(response.status, body?.code ?? 'unavailable')
+    const body = await response.json()
+    if (!response.ok) throw new ApiError(response.status, body?.code ?? 'unavailable')
     return body
   } catch (error) {
     if (error instanceof ApiError) throw error

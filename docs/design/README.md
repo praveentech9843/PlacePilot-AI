@@ -20,6 +20,12 @@ The [approved dashboard](dashboard.png) is the visual reference. The React dashb
 | Rhythm | Hero radius about 2.45% of content width, card radius at least 16 px, desktop gaps about 1.5% of content width |
 | Symbols | Lucide outline icons, custom compass and book illustration |
 
+## Assessment surfaces
+
+The briefing and finalized result use a wide forest banner with the study photograph on desktop and a compact forest panel on phones. The briefing groups the historical campaign and practice rules with the current server blockers. The exam removes the sidebar and photograph. Use the compass, section title, server countdown and answer progress above the current question. On desktop, place the palette alongside objective questions. Pair the coding prompt with a Python editor and put navigation below. Stack the panels at 900 px.
+
+Use text and shape alongside color. A forest tile is answered, white is unanswered, dashed amber is unsaved, a flag marks review and a gold outline marks the current item. Every question button names its state. Show numeric marks alongside native meters only after finalization. Keep private interview notes in a separate disclosure.
+
 ## Photography
 
 The built-in image generator used the dashboard reference to make two standalone photographs. The web app serves local JPEGs. The generation prompts are retained for future visual work.

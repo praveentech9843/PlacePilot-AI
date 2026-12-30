@@ -25,7 +25,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-it.each(['/dashboard', '/profile', '/onboarding', '/logout'])('guards %s before showing private content', async path => {
+it.each(['/dashboard', '/profile', '/onboarding', '/logout', '/assessment', '/assessment/abc'])('guards %s before showing private content', async path => {
   request.mockResolvedValueOnce(failure(401, 'unauthorized'))
   open(path)
   expect(screen.getByRole('status').textContent).toContain('Restoring')

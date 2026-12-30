@@ -1,5 +1,6 @@
 """Technical markers only, in a disposable schema on the isolated PostgreSQL service."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import datetime, timedelta
 from secrets import token_urlsafe
 from uuid import uuid4
@@ -23,8 +24,8 @@ from tests.test_catalogue import CHOICE, ORIGIN, TARGET
 ROOT = "/api/v1/attempts"
 
 
-@pytest.fixture
-def api(monkeypatch):
+@contextmanager
+def isolated_schema():
     engine = database_engine(test=True)
     schema = "drive_" + uuid4().hex
     with engine.begin() as connection:
@@ -35,16 +36,22 @@ def api(monkeypatch):
     try:
         isolated = engine.execution_options(schema_translate_map={None: schema})
         Base.metadata.create_all(isolated)
-        monkeypatch.setattr(main, "database_engine", lambda: isolated)
-        monkeypatch.setenv("PLACEPILOT_WEB_ORIGIN", ORIGIN)
-        with TestClient(main.app, headers={"Origin": ORIGIN}) as client:
-            with Session(isolated) as db, db.begin():
-                publish(db)
-            yield client, isolated
+        with Session(isolated) as db, db.begin():
+            publish(db)
+        yield isolated, schema
     finally:
         with engine.begin() as connection:
             connection.execute(DropSchema(schema, cascade=True))
         engine.dispose()
+
+
+@pytest.fixture
+def api(monkeypatch):
+    with isolated_schema() as (isolated, _):
+        monkeypatch.setattr(main, "database_engine", lambda: isolated)
+        monkeypatch.setenv("PLACEPILOT_WEB_ORIGIN", ORIGIN)
+        with TestClient(main.app, headers={"Origin": ORIGIN}) as client:
+            yield client, isolated
 
 
 def register(client):
@@ -70,6 +77,9 @@ def inventory(engine, published=True):
         for section, difficulty, skill in PER_FORM:
             for _ in range(2):
                 data = payload(section)
+                if section == "A3g":
+                    data["prompt"] += ("\nInput\nTechnical marker\nConstraints\nIsolated test only"
+                                       "\nOutput\nTechnical marker\nSample input\nA\nSample output\nB")
                 source = data["source"].copy()
                 source.pop("rights_verified")
                 family = Family(id=uuid4(), fingerprint=uuid4().hex, concept=data["concept"], topic="test",
@@ -128,6 +138,7 @@ def test_release_gates(api, monkeypatch):
     assert client.post(ROOT).json()["code"] == "policy_pending"
     monkeypatch.setattr(scoring, "policy_reviewed", lambda: True)
     inventory(engine, published=False)
+    assert "inventory_shortage" in client.get(ROOT).json()["blockers"]
     assert client.post(ROOT).json()["code"] == "inventory_shortage"
     inventory(engine)
     monkeypatch.setattr(runner, "recorded_verification", lambda: True)
@@ -143,6 +154,7 @@ def test_concurrent_starts_refresh_and_ownership(ready):
     with ThreadPoolExecutor(2) as pool:
         starts = list(pool.map(lambda _: client.post(ROOT).json(), range(2)))
     first, second = starts
+    assert client.get(ROOT).json()["attempts"][0]["id"] == first["id"]
     assert first["id"] == second["id"]
     assert first["section"] == second["section"]
     assert len(first["section"]["items"]) == 15
@@ -159,6 +171,9 @@ def test_concurrent_starts_refresh_and_ownership(ready):
                 assert answer.cases[0]["expected"] not in str(first)
     other = TestClient(main.app, headers={"Origin": ORIGIN})
     register(other)
+    assert not other.get(ROOT).json()["attempts"]
+    assert other.get(path + "/reflection").status_code == 404
+    assert other.put(path + "/reflection", json=dict(skill="SQL", notes="")).status_code == 404
     assert other.get(path).status_code == other.get(path + "/result").status_code == 404
     assert other.post(path + "/submit", json={"revision": 0}).status_code == 404
     login = other.post("/api/v1/auth/login", json=credentials)
@@ -276,3 +291,7 @@ def test_save_submit_and_recover(ready, monkeypatch):
     assert float(result["marks"]) == float(result["percentage"]) == 1
     assert len(result["sections"]) == 5 and len(result["skills"]) == 22
     assert "correct_option" not in str(result) and "expected" not in str(result)
+    note = dict(skill="SQL", notes=uuid4().hex)
+    assert client.put(path + "/reflection", json=note).status_code == 200
+    assert client.get(path + "/reflection").json() == note
+    assert client.get(path + "/result").json()["result"] == result
