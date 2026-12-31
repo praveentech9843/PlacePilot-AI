@@ -2,7 +2,9 @@
 
 PlacePilot AI will help students practice a specific company's placement drive, understand where they struggled, and check whether targeted preparation helped on fresh material.
 
-**Phase 5B** adds the [student assessment experience](docs/assessment-api.md). Select a target and open **My drive** for the briefing and personal history. The timed workspace includes server saves, Python editing and review. Finalized results include section and skill evidence with separate optional interview notes. The 100-mark policy and all 124 private drafts await review. Entry is locked. See the [local pilot checklist](docs/assessment-api.md#local-pilot-checklist).
+The [student assessment experience](docs/assessment-api.md) includes timed sections, server saves, Python editing, review and finalized results. Standard entry remains locked pending independent review of the 124 private drafts and scoring policy.
+
+The owner can use the [isolated local developer pilot](docs/setup.md#local-developer-pilot) with the existing original practice drafts. Run `pwsh -NoProfile -File .\scripts\start-pilot.ps1 -DeveloperPilot` from the project root, then [register locally](http://127.0.0.1:5176/register) or [sign in](http://127.0.0.1:5176/login). Choose a TCS preparation target and open **My drive**. The pilot uses proposed PlacePilot marks and carries no hiring eligibility.
 
 Follow the [setup guide](docs/setup.md), then open [PlacePilot AI](http://127.0.0.1:5173). Create an account and complete the profile to enter the dashboard. The [service check](http://127.0.0.1:5173/status) remains available independently.
 

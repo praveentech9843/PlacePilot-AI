@@ -14,7 +14,7 @@ from app.bank_models import Family, Option, Question, QuestionSource, Review
 from app.blueprint import PER_FORM, TIMING
 from app.errors import ApiError
 from app.evaluation import evaluate_form, resolve
-from app.inventory import inventory, shortages, worker_available
+from app.inventory import assessment_status, developer_pilot, inventory, shortages, worker_available
 from app.models import Claim, Drive, LoginSession, Selection, Source, StudentProfile
 from app.publication import CAMPAIGN, PUBLISHER, URL, VERSION
 
@@ -123,7 +123,7 @@ def write_time(db: Session, attempt: Attempt, revision: int) -> datetime:
 
 
 def choose(db: Session, owner: UUID) -> list[tuple[Question, Family]]:
-    _, available, _, _ = inventory(db, CAMPAIGN, VERSION)
+    _, available, _, _ = inventory(db, CAMPAIGN, VERSION, for_assessment=True)
     excluded = set(db.scalars(select(Exposure.family_id).where(Exposure.user_id == owner)))
     if shortages(available, PER_FORM, excluded):
         raise ApiError(409, "inventory_shortage", "Two independent forms are required.")
@@ -136,7 +136,7 @@ def choose(db: Session, owner: UUID) -> list[tuple[Question, Family]]:
         select(Question).join(QuestionSource, Question.source_id == QuestionSource.id)
         .join(latest, latest.c.question_id == Question.id).join(Review, Review.id == latest.c.event)
         .where(QuestionSource.campaign == CAMPAIGN, QuestionSource.drive_version == VERSION,
-               QuestionSource.scope == "assessment", Review.status == "published")
+               QuestionSource.scope == "assessment", Review.status == assessment_status(db))
     )
     for q in questions:
         if q.family_id in available and available[q.family_id][1] == "assessment":
@@ -185,7 +185,7 @@ def blockers(db: Session, owner: UUID) -> list[str]:
             choose(db, owner)
         except ApiError as error:
             reasons.append(error.code)
-    if not scoring.policy_reviewed():
+    if not developer_pilot(db) and not scoring.policy_reviewed():
         reasons.append("policy_pending")
     if not callable(evaluate_form):
         reasons.append("evaluator_unavailable")
@@ -208,7 +208,7 @@ def start(db: Session, principal: Principal) -> Attempt:
         bind(db, existing, principal, at)
         return existing
     target = checked_target(db, profile, lock=True)
-    if not scoring.policy_reviewed():
+    if not developer_pilot(db) and not scoring.policy_reviewed():
         raise ApiError(409, "policy_pending", "Scoring policy review is pending.")
     selected = choose(db, owner)
     if not callable(evaluate_form) or not runner.recorded_verification() or not worker_available(db):

@@ -11,7 +11,7 @@ from app import runner
 from app.bank_models import Family, Option, PrivateAnswer, Question, QuestionSource, Review
 from app.blueprint import PER_FORM
 from app.coding import CodingResult, evaluate_cases
-from app.inventory import inventory
+from app.inventory import assessment_status, developer_pilot, inventory
 from app.publication import CAMPAIGN, VERSION
 from app.scoring import POLICY, policy_reviewed
 
@@ -57,7 +57,7 @@ def resolve(db: Session, ids: list[UUID], expected: dict):
         raise ValueError("Incomplete or duplicate assignment")
     if any(not isinstance(key, UUID) for key in ids):
         raise ValueError("Invalid assignment ID")
-    _, eligible, _, _ = inventory(db, CAMPAIGN, VERSION)
+    _, eligible, _, _ = inventory(db, CAMPAIGN, VERSION, for_assessment=True)
     last = (select(Review.question_id, func.max(Review.id).label("event"))
             .where(Review.question_id.in_(ids)).group_by(Review.question_id).subquery())
     rows = db.execute(
@@ -68,7 +68,7 @@ def resolve(db: Session, ids: list[UUID], expected: dict):
         .join(last, last.c.question_id == Question.id)
         .join(Review, Review.id == last.c.event)
         .where(Question.id.in_(ids), QuestionSource.campaign == CAMPAIGN,
-               QuestionSource.drive_version == VERSION, Review.status == "published")
+               QuestionSource.drive_version == VERSION, Review.status == assessment_status(db))
         .order_by(Question.id)
     ).all()
     if (len(rows) != len(ids) or len({f.id for _, f, _ in rows}) != len(ids)
@@ -122,7 +122,7 @@ def evaluate_form(db: Session, ids: list[UUID], responses: dict[UUID, int | str 
         if code is not None and (not isinstance(code, str) or len(code.encode()) > 65536):
             raise ValueError("Invalid submission")
     result = objective(db, [row for row in rows if row[0].format == "mcq"], responses)
-    if not policy_reviewed() or not runner.verified():
+    if not (developer_pilot(db) or policy_reviewed()) or not runner.verified():
         return Evaluation()
     for question, family, answer in coding:
         source = responses.get(question.id)

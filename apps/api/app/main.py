@@ -41,6 +41,11 @@ app.include_router(assessment_router)
 
 @app.middleware("http")
 async def prevent_private_caching(request: Request, call_next):
+    if request.app.state.settings.pilot:
+        if not request.client or request.client.host != "127.0.0.1" or request.headers.get("host") not in {
+            "127.0.0.1:8010", "127.0.0.1:5176"
+        }:
+            return error(403, "origin_rejected", "Developer pilot requires local access.")
     response = await call_next(request)
     if request.url.path.startswith("/api/v1/"):
         response.headers["Cache-Control"] = "no-store"
@@ -79,6 +84,12 @@ async def internal_error(request: Request, exc: Exception):
 @app.get("/health/live")
 def live() -> Health:
     return Health(status="live")
+
+
+@app.get("/health/mode")
+def mode(request: Request, response: Response) -> dict[str, bool]:
+    response.headers["Cache-Control"] = "no-store"
+    return {"developer_pilot": request.app.state.settings.pilot}
 
 
 @app.get("/health/ready", response_model=Health, responses={503: {"model": Error}})

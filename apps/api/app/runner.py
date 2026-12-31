@@ -1,5 +1,6 @@
 """Local operator runner. No HTTP entry point. Each case gets a fresh container."""
 import json
+import os
 import subprocess
 import threading
 import time
@@ -8,10 +9,11 @@ from hashlib import sha256
 from pathlib import Path
 from uuid import uuid4
 
-from app.database import API_DIR
+from app.database import API_DIR, PILOT_DIR
 
 IMAGE = "python@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2"
-PROOF = API_DIR.parents[1] / ".private" / "4b" / "runner.json"
+PROOF = (PILOT_DIR if os.environ.get("PLACEPILOT_PILOT") == "1" else
+         API_DIR.parents[1] / ".private" / "4b") / "runner.json"
 OUTPUT_LIMIT = 65536
 WALL_SECONDS = 6
 MEMORY = 64 * 1024 * 1024
@@ -40,8 +42,10 @@ FAILURE = Result("infrastructure_failure")
 
 
 def docker(*args: str) -> bytes:
+    # Docker Desktop can take longer to respond to engine metadata requests after waking.
+    timeout = 30 if args[0] in ("info", "image") else 12
     return subprocess.run(["docker", *args], stdin=subprocess.DEVNULL, capture_output=True,
-                          check=True, timeout=12).stdout
+                          check=True, timeout=timeout).stdout
 
 
 def environment() -> dict:

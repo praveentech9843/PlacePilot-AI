@@ -127,16 +127,13 @@ def run_once(db: Session):
         finish(db, lease, result)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--once", action="store_true")
-    args = parser.parse_args()
+def run_worker(once: bool = False):
     engine = database_engine()
     try:
         while True:
             with Session(engine) as db:
                 run_once(db)
-            if args.once:
+            if once:
                 return
             time.sleep(5)
     finally:
@@ -144,4 +141,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--once", action="store_true")
+    run_worker(parser.parse_args().once)

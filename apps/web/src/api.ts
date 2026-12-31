@@ -10,6 +10,7 @@ export type Profile = {
 }
 
 const errors: Record<string, string> = {
+  pilot_registered: 'The pilot owner has registered. Please sign in.',
   target_locked: 'Finish your active assessment before changing your target.',
   target_missing: 'Choose a target and check that your skill focus is still in your profile.',
   profile_missing: 'Complete your profile first.',
@@ -89,6 +90,7 @@ export type Drive = {
   cohort: string; location: string; publisher: string; url: string; reviewed_on: string
   goals: string[]; claims: Claim[]
   inventory: {
+    developer_pilot: boolean; worker_available: boolean
     policy_version: string; policy_reviewed: boolean; evaluator_available: boolean
     runner_verified: boolean; content_reviewed: boolean; assessment_enabled: boolean
     drafted: number; original_drafts: number; per_form: Record<string, number>

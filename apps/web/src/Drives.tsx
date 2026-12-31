@@ -167,8 +167,10 @@ function Details({ drive, data, initial, user, profile, state, onError }: Props 
           <p>{drive.inventory.assessment_families} available for assessment · {drive.inventory.learning_families} for learning</p>
           {saved && <Link className="btn" to="/assessment">Assessment briefing <ArrowRight /></Link>}
           <p>Content review · {drive.inventory.content_reviewed ? 'Complete' : 'Pending'}</p>
+          {drive.inventory.developer_pilot && <p>Developer Pilot · {drive.inventory.assessment_families} original drafts eligible locally</p>}
           <p>PlacePilot scoring policy · {drive.inventory.policy_reviewed ? 'Reviewed' : 'Awaiting review'}</p>
           <p>Evaluator · {drive.inventory.evaluator_available ? 'Available' : 'Unavailable'}</p>
+          <p>Grading worker · {drive.inventory.worker_available ? 'Ready' : 'Unavailable'}</p>
           <p>Python runner · {drive.inventory.runner_verified ? 'Local verification recorded' : 'Verification required'}</p>
           <details>
             <summary>PlacePilot practice plan · {Object.values(drive.inventory.per_form).reduce((a,b) => a+b, 0)} questions per form</summary>

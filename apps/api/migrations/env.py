@@ -1,6 +1,6 @@
 from alembic import context
 from app import assessment_models, bank_models
-from app.database import database_engine
+from app.database import Settings, database_engine
 from app.models import Base
 
 metadata = Base.metadata
@@ -13,8 +13,8 @@ if context.is_offline_mode():
         context.run_migrations()
 else:
     target = context.get_x_argument(as_dictionary=True).get("target", "dev")
-    if target not in {"dev", "test"}:
-        raise ValueError("Expected target=dev or target=test")
+    if target not in {"dev", "test", "pilot"} or Settings().pilot != (target == "pilot"):
+        raise ValueError("Migration target must match the configured mode")
     engine = database_engine(test=target == "test")
     try:
         with engine.connect() as connection:

@@ -1,3 +1,13 @@
+# Local developer pilot
+
+The owner authorized a local pilot using original practice drafts with pending human review. The [startup guide](setup.md#local-developer-pilot) covers credentials, ports, service checks and recovery. The starting checkpoint was `109be934d03f0ab4e373d568505b8d717268122a`.
+
+- All three databases passed Alembic checks at `0007_reflection`. The application retained its account, profile, target and 124 submitted drafts. The test service was empty after cleanup. The pilot has a dedicated PostgreSQL user, volume and cookie. It starts with zero accounts, attempts and results.
+- The pilot validated 124 original drafts and their answers across two complete forms. It reported 124 eligible families, zero shortage and zero approvals or publications. A read-only selection returned 62 distinct families in one form with 190 minutes of section time. Standard admission remains locked with zero eligible families and scoring review pending.
+- The pilot runner passed ten isolation probes and all 25 reference checks. The launcher waits for worker readiness and retries transient Docker failures. After a local service interruption, the existing volumes reopened and the pilot passed its checks again.
+- Backend regression passed 71 tests. Web regression passed 14 tests, ESLint, TypeScript and the production build. Edge verified the pilot registration banner at desktop and phone widths. Unauthenticated attempt access returned HTTP 401.
+- `python -m tests.assessment_browser --pilot` used disposable technical markers on the isolated test service. It verified answer and code persistence, session recovery, section locking, expiry, submission, worker grading, saved results and history. The test shortened the second section to five seconds. Eight Edge checks at 390 and 1440 px reported zero axe violations and zero horizontal overflow.
+
 # Phase 5B verification record
 
 Starting checkpoint `a771297cb69d3e7460c4f6bc4fb4d4650da80605`. The [assessment guide](assessment-api.md) documents student recovery, admission checks and operator review. [Practice progression v1](evaluation.md#practice-progression-proposal) awaits explicit approval and recorded review.

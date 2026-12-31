@@ -78,6 +78,34 @@ docker compose up -d --wait db
 node scripts/check-web.mjs
 ```
 
+## Local developer pilot
+
+Use PowerShell 7 with Docker Desktop running Linux containers, the API virtual environment and the installed web dependencies. The private `.private/4a/*.jsonl` batches must be present locally. The launcher checks the pilot ports, refuses production configuration, generates a separate password once and applies the pilot migrations. It validates and imports both forms transactionally, verifies the restricted runner and all four references, builds the web app and starts the API, worker and web preview in background processes.
+
+```powershell
+Set-Location -LiteralPath 'C:\Projects\PlacePilot AI'
+pwsh -NoProfile -File .\scripts\start-pilot.ps1 -DeveloperPilot
+```
+
+| Service | Loopback address | Storage |
+| --- | --- | --- |
+| Pilot web | [127.0.0.1:5176](http://127.0.0.1:5176/register) | Separate owner cookie |
+| Pilot API | [127.0.0.1:8010](http://127.0.0.1:8010/health/ready) | Pilot account, attempts and results |
+| PostgreSQL | 127.0.0.1:55436 | `placepilot_pilot` in `placepilot-developer-pilot_pilot-data` |
+
+Register the first owner account or sign in with the pilot credentials. Complete the profile, select Ninja, Digital or Prime and open **My drive**. The server requires 124 eligible original submitted families, two matching forms, a verified runner and a current grading heartbeat. The 62-question clock starts on **Start assessment**. Each section locks on completion or expiry. The full allowance is 190 minutes. Submissions use the existing deterministic 100-mark policy. Review and publication remain pending. The pilot grants no TCS endorsement or hiring eligibility.
+
+The launcher uses process-local `PLACEPILOT_PILOT=1` and `PLACEPILOT_WEB_ORIGIN=http://127.0.0.1:5176`. Keep these out of the shared application configuration. The private `.private/pilot/` directory holds the dedicated credential, runner proof, process IDs and logs. Reuse the existing volume and credential on restart. If the services are already running, open the web address directly. Check readiness in a separate PowerShell session.
+
+```powershell
+Set-Location -LiteralPath 'C:\Projects\PlacePilot AI\apps\api'
+$env:PLACEPILOT_PILOT = '1'
+$env:PLACEPILOT_WEB_ORIGIN = 'http://127.0.0.1:5176'
+.\.venv\Scripts\python.exe -m app.pilot status
+```
+
+To stop the pilot after a session, verify the service process IDs against `.private/pilot/services.pid` and stop those three processes. From the repository root, stop its database with `docker compose --env-file .private/pilot/db.env -f compose.pilot.yaml stop pilot-db`. The volume retains the account and history. To check the journey using disposable technical markers, run `python -m tests.assessment_browser --pilot` from `apps/api` in a standard test environment with the verified runner and production web build. Keep pilot mode disabled in that terminal.
+
 ## Phase 1 results
 
 The initial installation used `uv sync --project apps/api --python 3.12` and `npm.cmd --prefix apps/web install` to create locks. The subsequent locked uv check passed. Three backend tests and three frontend tests passed. ESLint and the production build, including TypeScript, passed. Both databases returned `0001_baseline` and only the `alembic_version` table. Edge rendered the correct status at 1280 and 360 pixels. Liveness returned 200 throughout the outage. Readiness and the proxy returned 200, 503 and 200 across startup, outage and recovery.

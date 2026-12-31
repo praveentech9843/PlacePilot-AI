@@ -17,7 +17,17 @@ SECTIONS = ("A3b", "A3c", "A3d", "A3f", "A3g")
 Bucket = tuple[str, str, str]
 
 
+def developer_pilot(db: Session) -> bool:
+    return db.get_bind().get_execution_options().get("developer_pilot") is True
+
+
+def assessment_status(db: Session) -> str:
+    return "submitted" if developer_pilot(db) else "published"
+
+
 class Summary(BaseModel):
+    developer_pilot: bool
+    worker_available: bool
     policy_version: str
     policy_reviewed: bool
     evaluator_available: bool
@@ -36,7 +46,8 @@ class Summary(BaseModel):
     sections: dict[str, int]
 
 
-def inventory(db: Session, campaign: str, version: int):
+def inventory(db: Session, campaign: str, version: int, *, for_assessment: bool = False):
+    pilot = for_assessment and developer_pilot(db)
     last = select(Review.question_id, func.max(Review.id).label("event")).group_by(Review.question_id).subquery()
     rows = db.execute(
         select(Family.id, Family.section, Family.difficulty, Family.skill, QuestionSource.origin,
@@ -65,7 +76,11 @@ def inventory(db: Session, campaign: str, version: int):
                 originals.add(family)
         else:
             reviewed.add(family)
-        eligible = status == "published" and not withdrawn and (not expiry or expiry >= today)
+        eligible = status == "published"
+        if pilot:
+            eligible = (status == "submitted" and origin == "original_practice"
+                        and scope == "assessment" and form in ("A", "B"))
+        eligible = eligible and not withdrawn and (not expiry or expiry >= today)
         breakdown[section, difficulty, skill, origin, scope, status, eligible, form, topic] += 1
         if eligible:
             available[family] = ((section, difficulty, skill), scope)
@@ -79,7 +94,8 @@ def worker_available(db: Session) -> bool:
 
 def summary(db: Session, campaign: str, version: int) -> Summary:
     from app.evaluation import evaluate_form
-    counts, available, _, (drafted, originals, reviewed) = inventory(db, campaign, version)
+    pilot = developer_pilot(db)
+    counts, available, _, (drafted, originals, reviewed) = inventory(db, campaign, version, for_assessment=True)
     sections = dict.fromkeys(SECTIONS, 0)
     learning = 0
     for bucket, scope in available.values():
@@ -88,14 +104,16 @@ def summary(db: Session, campaign: str, version: int) -> Summary:
         else:
             learning += 1
     shortage = sum(shortages(available, PER_FORM, set()).values())
-    reviewed_policy = policy_reviewed()
+    reviewed_policy = not pilot and policy_reviewed()
     verified = recorded_verification()
     evaluator = callable(evaluate_form)
+    worker = worker_available(db)
     return Summary(
+        developer_pilot=pilot, worker_available=worker,
         policy_version=POLICY.version, policy_reviewed=reviewed_policy,
         evaluator_available=evaluator, runner_verified=verified,
-        content_reviewed=shortage == 0,
-        assessment_enabled=shortage == 0 and reviewed_policy and verified and evaluator and worker_available(db),
+        content_reviewed=not pilot and shortage == 0,
+        assessment_enabled=shortage == 0 and (pilot or reviewed_policy) and verified and evaluator and worker,
         drafted=drafted, original_drafts=originals,
         per_form=COUNTS, minutes=TIMING, pair_shortage=shortage,
         reviewed=reviewed,

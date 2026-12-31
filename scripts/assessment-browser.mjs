@@ -56,6 +56,10 @@ try {
   await post('/target', { campaign: 'tcs-india-nqt-2026', version: 1, goal: 'Ninja', skill_focus: 'Python' }, user.csrf_token)
   await page.goto(origin + '/assessment')
   await button('Start assessment').waitFor()
+  if (process.argv.includes('--pilot')) {
+    await page.getByText('Developer Pilot · Ready').waitFor()
+    await page.getByText('124 eligible drafts · 0 missing families').waitFor()
+  }
   await inspect('briefing')
   await button('Start assessment').click()
   await heading('Numerical ability').waitFor()
@@ -119,7 +123,7 @@ try {
   await button('Submit assessment').click()
   await heading('Submission receipt').waitFor()
   await page.getByText(/Grading is pending/).waitFor()
-  await heading('Section performance').waitFor({ timeout: 65000 })
+  await heading('Section performance').waitFor({ timeout: 180000 })
   await page.getByText('Skill observations').click()
   await inspect('results')
   await page.getByText('Interview preparation & reflection').click()

@@ -58,6 +58,10 @@ def require_origin(request: Request) -> None:
 
 
 def register(db: Session, data: Register) -> User:
+    if db.get_bind().get_execution_options().get("developer_pilot"):
+        db.execute(select(func.pg_advisory_xact_lock(5176)))
+        if db.scalar(select(User.id).limit(1)):
+            raise ApiError(409, "pilot_registered", "The pilot owner has registered. Please sign in.")
     statement = insert(User).values(
         email=data.email,
         full_name=data.full_name,

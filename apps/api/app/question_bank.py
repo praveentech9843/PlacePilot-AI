@@ -228,6 +228,8 @@ def main():
     if args.action in {"approved", "published"} and not args.verified:
         parser.error("Independent review confirmation required")
     with Session(database_engine(test=args.test)) as db, db.begin():
+        if db.get_bind().get_execution_options().get("developer_pilot"):
+            raise SystemExit("Use the separate pilot inventory command.")
         expected = "placepilot_test" if args.test else "placepilot"
         if db.scalar(select(func.current_database())) != expected:
             raise SystemExit("Unexpected database")

@@ -10,6 +10,16 @@ type Session = { user: Identity; profile: Profile | null }
 
 export function App() {
   const { pathname } = useLocation()
+  const [pilot, setPilot] = useState(false)
+  useEffect(() => {
+    if (window.location.port !== '5176') return
+    const controller = new AbortController()
+    fetch('/health/mode', { signal: controller.signal, cache: 'no-store' })
+      .then(response => response.json())
+      .then(mode => setPilot(mode.developer_pilot === true))
+      .catch(() => setPilot(false))
+    return () => controller.abort()
+  }, [])
   useEffect(() => {
     const titles: Record<string, string> = {
       '/register': 'Create account', '/login': 'Sign in', '/profile': 'Profile',
@@ -21,7 +31,12 @@ export function App() {
     window.scrollTo(0, 0)
     document.querySelector('h1')?.focus()
   }, [pathname])
-  return pathname === '/status' ? <Status /> : <StudentApp />
+  return <>
+    {pilot && <div className="pilot-banner" role="status">
+      <strong>Developer Pilot</strong> · Original practice content awaits independent human review.
+    </div>}
+    {pathname === '/status' ? <Status /> : <StudentApp />}
+  </>
 }
 
 function StudentApp() {

@@ -94,6 +94,12 @@ function Briefing({ data, list, busy, begin, reload }: {
           <h3>PlacePilot scoring</h3>
           <p>Each correct objective answer earns 1 mark. Wrong and blank answers earn 0. Each coding task earns up to 20 marks based on the share of private checks passed. No negative marking.</p>
           <p className="subtle">{inventory.policy_version} · {inventory.policy_reviewed ? 'Reviewed' : 'Proposed'} practice policy</p>
+          {inventory.developer_pilot && <div className="notice">
+            <strong>Developer Pilot · {inventory.assessment_enabled && !list.blockers.length ? 'Ready' : 'Waiting'}</strong>
+            <p>{inventory.assessment_families} eligible drafts · {inventory.pair_shortage} missing families</p>
+            <p>Evaluator {inventory.evaluator_available ? 'ready' : 'unavailable'} · Runner {inventory.runner_verified ? 'verified' : 'unverified'} · Worker {inventory.worker_available ? 'ready' : 'unavailable'}</p>
+            <p>PlacePilot practice only. Human review is pending. This exercise carries no TCS endorsement or hiring eligibility.</p>
+          </div>}
         </section>
         <section className="paper"><h2>Before you begin</h2>
           <p>The server clock keeps running through refreshes and disconnections. Finishing early forfeits unused time. Each section locks when finished or timed out. The last deadline submits automatically.</p>

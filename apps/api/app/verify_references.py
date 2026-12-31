@@ -7,6 +7,7 @@ from app.coding import evaluate_cases
 from app.database import database_engine
 from app.publication import CAMPAIGN, VERSION
 from app.runner import verified
+from app.inventory import developer_pilot
 
 
 def main():
@@ -14,6 +15,8 @@ def main():
         raise SystemExit("Runner unavailable")
     with Session(database_engine()) as db:
         db.execute(text("SET TRANSACTION READ ONLY"))
+        if developer_pilot(db) and db.scalar(text("SELECT current_database()")) != "placepilot_pilot":
+            raise SystemExit("Unexpected pilot database")
         rows = db.execute(
             select(Question, PrivateAnswer).join(PrivateAnswer, PrivateAnswer.question_id == Question.id)
             .join(QuestionSource, QuestionSource.id == Question.source_id)

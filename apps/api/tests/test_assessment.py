@@ -70,23 +70,29 @@ def select_target(client):
     assert client.put(TARGET, json=CHOICE).status_code == 200
 
 
-def inventory(engine, published=True):
+def inventory(engine, published=True, pilot=False):
     # Bulk-load opaque markers only. Publication transitions are tested separately.
     with Session(engine) as db, db.begin():
         rows = []
         for section, difficulty, skill in PER_FORM:
-            for _ in range(2):
+            for form in ("A", "B"):
                 data = payload(section)
                 if section == "A3g":
                     data["prompt"] += ("\nInput\nTechnical marker\nConstraints\nIsolated test only"
                                        "\nOutput\nTechnical marker\nSample input\nA\nSample output\nB")
                 source = data["source"].copy()
                 source.pop("rights_verified")
+                if pilot:
+                    source.pop("url")
+                    source.pop("verified_on")
+                    source.update(origin="original_practice", publisher="PlacePilot AI",
+                                  author="Technical marker", ai_assistance="Technical marker")
                 family = Family(id=uuid4(), fingerprint=uuid4().hex, concept=data["concept"], topic="test",
                                 section=section, difficulty=difficulty, skill=skill)
                 origin = QuestionSource(id=uuid4(), campaign=data["campaign"], drive_version=data["drive_version"],
                                         **source)
                 question = Question(id=uuid4(), source_id=origin.id, family_id=family.id, revision=1,
+                                    form=form if pilot else None,
                                     locator=data["locator"], fingerprint=uuid4().hex, prompt=data["prompt"],
                                     format="coding" if section == "A3g" else "mcq")
                 db.add_all([family, origin])

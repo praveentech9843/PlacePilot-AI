@@ -148,7 +148,7 @@ def test_availability_and_expiry(db, monkeypatch):
     plan = {(section, "medium", "test"): 1 for section in inventory.SECTIONS}
     assert len(inventory.pair_shortages(db, CAMPAIGN, VERSION, plan, set())) == 5
     for section in inventory.SECTIONS:
-        release(db, payload(section))
+        assessment_id = release(db, payload(section))
         release(db, payload(section))
     learning = payload(scope="learning")
     learning["source"]["expires_on"] = date.today()
@@ -156,7 +156,7 @@ def test_availability_and_expiry(db, monkeypatch):
     rejected = ingest(db, Submission(**payload()), "submitter")
     transition(db, rejected, "rejected", "reviewer", "reject")
     assert inventory.pair_shortages(db, CAMPAIGN, VERSION, plan, set()) == {}
-    family = db.scalar(select(Question.family_id).limit(1))
+    family = db.get(Question, assessment_id).family_id
     assert sum(inventory.pair_shortages(db, CAMPAIGN, VERSION, plan, {family}).values()) == 1
     result = inventory.report(db, CAMPAIGN, VERSION)
     assert result["assessment_families"] == 10 and result["learning_families"] == 1

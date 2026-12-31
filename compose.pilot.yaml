@@ -1,0 +1,19 @@
+name: placepilot-developer-pilot
+services:
+  pilot-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: placepilot_pilot
+      POSTGRES_USER: placepilot_pilot
+      POSTGRES_PASSWORD: ${PLACEPILOT_PILOT_PASSWORD:?Pilot credential required}
+    ports:
+      - "127.0.0.1:55436:5432"
+    volumes:
+      - pilot-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "placepilot_pilot", "-d", "placepilot_pilot"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  pilot-data:
