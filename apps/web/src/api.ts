@@ -10,6 +10,8 @@ export type Profile = {
 }
 
 const errors: Record<string, string> = {
+  diagnosis_unavailable: 'Diagnosis requires a complete, verified result.',
+  finding_missing: 'This finding has changed. Refresh the diagnosis to see the latest version.',
   pilot_registered: 'The pilot owner has registered. Please sign in.',
   target_locked: 'Finish your active assessment before changing your target.',
   target_missing: 'Choose a target and check that your skill focus is still in your profile.',

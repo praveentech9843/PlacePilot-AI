@@ -13,6 +13,7 @@ from app.assessment_routes import router as assessment_router
 from app.auth import AttemptLimiter
 from app.catalogue import router as catalogue_router
 from app.database import Settings, database_engine, expected_heads
+from app.diagnosis_routes import router as diagnosis_router
 from app.errors import ApiError, Error, error
 from app.routes import router
 
@@ -37,6 +38,7 @@ app = FastAPI(title="PlacePilot AI", lifespan=lifespan, debug=False)
 app.include_router(router)
 app.include_router(catalogue_router)
 app.include_router(assessment_router)
+app.include_router(diagnosis_router)
 
 
 @app.middleware("http")

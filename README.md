@@ -1,5 +1,7 @@
 # PlacePilot AI
 
+**Phase 6A** adds evidence-based diagnosis for finalized results. Open **My drive**, choose **View results**, then **View diagnosis**. Review the saved observations, provisional priorities and supporting evidence. Add context or dispute a finding. The [diagnosis contract](docs/diagnosis.md) explains the rule and its limits.
+
 PlacePilot AI will help students practice a specific company's placement drive, understand where they struggled, and check whether targeted preparation helped on fresh material.
 
 The [student assessment experience](docs/assessment-api.md) includes timed sections, server saves, Python editing, review and finalized results. Standard entry remains locked pending independent review of the 124 private drafts and scoring policy.

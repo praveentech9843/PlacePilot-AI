@@ -1,0 +1,29 @@
+.diagnosis .exam-head a { gap: 8px }
+.diagnosis nav { display: flex; gap: 6px 16px; padding: 0; font-size: 16px; background: transparent }
+.diagnosis nav a { padding: 4px 0; min-height: 34px }
+.diagnosis nav a { font-weight: 650; text-decoration: underline; text-underline-offset: 4px }
+.diagnosis h2 svg { color: #8b6025; flex-shrink: 0 }
+.diagnosis .paper { scroll-margin-top: 18px }
+.finding { border-top: 1px solid var(--line); padding: 14px 0 }
+.finding + .finding { margin-top: 0 }
+.finding summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px }
+.finding summary span:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px }
+.finding summary span:first-child::before { content: '+'; font-size: 20px; color: #8b6025 }
+.finding[open] summary span:first-child::before { content: '−' }
+.finding summary span:last-child, .finding small { font-size: 14px; font-weight: 500; color: var(--muted) }
+.finding-body { background: #f7f4ec; border-radius: 14px; padding: 20px; margin-top: 14px }
+.finding-body > * + *, .finding form > * + * { margin-top: 12px }
+.finding li { display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 15px; padding: 8px 0; border-bottom: 1px solid var(--line) }
+.finding li span:first-child { font-weight: 650 }
+.finding form { max-width: 600px; margin-top: 22px }
+.finding label, .finding textarea, .finding select { display: block; width: 100% }
+.finding textarea, .finding select { border: 1px solid #857d69; padding: 10px; border-radius: 8px; margin-top: 6px; background: white }
+.finding textarea { min-height: 100px }
+@media(max-width: 640px) {
+  .diagnosis nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 12px }
+  .finding summary, .finding summary span:first-child { display: grid; gap: 3px }
+  .finding summary span:first-child { grid-template-columns: 18px 1fr }
+  .finding small { grid-column: 2 }
+  .finding summary span:last-child { padding-left: 21px }
+  .finding-body { padding: 14px }
+}

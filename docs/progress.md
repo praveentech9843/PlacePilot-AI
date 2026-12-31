@@ -1,3 +1,12 @@
+# Phase 6A verification record
+
+The live workspace started at `50a5440a473450a873ccb61202ab39a3e7677735`, the developer pilot milestone after Phase 5B. The [diagnosis contract](diagnosis.md) covers the provisional evidence rule, ownership and audit history.
+
+- The additive migration `0008_diagnosis` created finding and feedback tables. The existing pilot retained its account, profile, submitted assessment, 62 response saves, original result version and 124 drafts. The signed-in browser opened the diagnosis through the results page. The original result matched the summary and the expanded observation matched the saved revisions. The live account received no test feedback.
+- Standard admission remains locked. The pilot uses provisional skill labels. Human review of the drafts, scoring and progression policies and diagnosis rule remains pending.
+- Backend regression passed 80 tests with `python -m pytest -q --tb=short`. The first run exposed different ordering on the initial and repeated reads. Sorting the new findings consistently resolved the failure. Coverage includes isolated and repeated misses, insufficient evidence, deadline observations, partial coding credit, infrastructure failure, ownership, disputes and supersession.
+- The web suite passed 15 tests. ESLint, TypeScript and the production build passed. The isolated Edge journey used disposable technical markers and the actual worker. It verified the diagnosis screen and dispute persistence after refresh. The desktop and mobile captures are under `.artifacts/technical-diagnosis-*.png`.
+
 # Local developer pilot
 
 The owner authorized a local pilot using original practice drafts with pending human review. The [startup guide](setup.md#local-developer-pilot) covers credentials, ports, service checks and recovery. The starting checkpoint was `109be934d03f0ab4e373d568505b8d717268122a`.

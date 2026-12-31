@@ -40,6 +40,7 @@ class Evaluation:
     version: str = POLICY.version
     sections: dict[str, Evidence] = field(default_factory=dict)
     skills: dict[tuple[str, str], Evidence] = field(default_factory=dict)
+    outcomes: dict[UUID, str] = field(default_factory=dict)
     coding: dict[UUID, CodingResult] = field(default_factory=dict)
     totals: Evidence = field(default_factory=Evidence)
     total_marks: Decimal | None = None
@@ -96,6 +97,7 @@ def objective(db: Session, rows, responses: dict[UUID, int | None]) -> Evaluatio
             raise ValueError("Unavailable key")
         outcome = "unanswered" if selected is None else "correct" if selected == answer.correct_option else "incorrect"
         marks = Decimal(POLICY.objective_marks if outcome == "correct" else 0)
+        result.outcomes[question.id] = outcome
         result.record(family, outcome, marks, POLICY.objective_marks)
     return result
 
@@ -135,6 +137,7 @@ def evaluate_form(db: Session, ids: list[UUID], responses: dict[UUID, int | str 
             graded = CodingResult("unanswered", Decimal(0), 0, len(answer.cases))
             outcome = "unanswered"
         result.coding[question.id] = graded
+        result.outcomes[question.id] = outcome
         result.record(family, outcome, graded.marks, POLICY.coding_marks)
     if result.totals.maximum != POLICY.maximum:
         raise ValueError("Policy and blueprint disagree")

@@ -25,6 +25,18 @@ export type Outcome = { status: 'evaluated' | 'pending' | 'unavailable'; result:
 export type Observation = { event_id: string; kind: 'fullscreen_exit' | 'connection_interruption' | 'visibility_change'; visibility?: 'visible' | 'hidden' }
 type Ack = { revision: number; saved_at: string }
 type Notes = { skill: string; notes: string }
+export type Feedback = { kind: 'context' | 'dispute'; body: string; created_at: string }
+export type Finding = {
+  id: string; kind: 'practice' | 'strength' | 'isolated' | 'insufficient' | 'coding' | 'completion' | 'changes'
+  section: string; skill: string | null; evidence_count: number; interpretation: string
+  uncertainty: string; priority: string; expired: boolean | null; feedback: Feedback[]
+  items: { position: number; outcome: 'correct' | 'incorrect' | 'unanswered'; revision: number | null
+    changes: number; verdict: string | null; marks: string; maximum: number }[]
+}
+export type Diagnosis = {
+  goal: string; started_at: string; marks: string; correct: number; incorrect: number; unanswered: number
+  result_version: number; rule: string; developer_pilot: boolean; findings: Finding[]
+}
 
 export const sectionNames: Record<string, string> = {
   A3b: 'Numerical ability', A3c: 'Verbal ability', A3d: 'Reasoning ability',
@@ -48,6 +60,9 @@ export function attemptApi(id: string, csrf: string) {
       request<Snapshot>(base + '/sections/' + ordinal + '/complete', 'POST', { revision }, csrf),
     submit: (revision: number) => request<Ticket>(base + '/submit', 'POST', { revision }, csrf),
     result: () => request<Outcome>(base + '/result'),
+    diagnosis: () => request<Diagnosis>(base + '/diagnosis'),
+    feedback: (id: string, note: Pick<Feedback, 'kind' | 'body'>) =>
+      request<Feedback>(base + '/diagnosis/' + id + '/feedback', 'POST', note, csrf),
     notes: () => request<Notes | null>(base + '/reflection'),
     reflect: (data: Notes) => request<Notes>(base + '/reflection', 'PUT', data, csrf),
   }

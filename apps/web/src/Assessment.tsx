@@ -182,6 +182,10 @@ function Results({ report, snapshot }: { report: Report; snapshot: Snapshot }) {
         <p>{Number(report.percentage)}% · {dateLabel(snapshot.started_at)}</p></div>
       <p>{report.totals.correct} correct · {report.totals.incorrect} incorrect · {report.totals.unanswered} unanswered</p>
     </section>
+    <section className="paper"><div className="action-row">
+      <Link className="btn" to={'/assessment/' + snapshot.id + '/diagnosis'}>View diagnosis <ArrowRight /></Link>
+      <span>Explore the evidence behind your results and choose a practice priority.</span>
+    </div></section>
     <section className="paper"><h2>Section performance</h2>
       {Object.entries(report.sections).map(([key, evidence]) => <div className="score-row" key={key}>
         <div><b>{sectionNames[key]}</b><p>{evidence.correct} correct · {evidence.incorrect} incorrect · {evidence.unanswered} unanswered</p></div>
@@ -197,7 +201,7 @@ function Results({ report, snapshot }: { report: Report; snapshot: Snapshot }) {
       </details>
     </section>
     <section className="paper"><h2>Progression pending</h2>
-      <p>PlacePilot’s proposed v1 pathway awaits approval. It would suggest interview preparation at 60/100 or above and diagnosis with focused preparation below 60. Diagnosis and AI mentoring are unavailable.</p>
+      <p>PlacePilot’s proposed v1 pathway awaits approval. It would suggest interview preparation at 60/100 or above and diagnosis with focused preparation below 60. You can review your evidence at any score.</p>
       <p>This practice proposal carries no official TCS cutoff and makes no hiring prediction.</p>
     </section>
   </>

@@ -335,7 +335,8 @@ def result(attempt_id: UUID, principal: Current, db: DB) -> Outcome:
     if attempt.state == "evaluated":
         row = db.scalar(select(Result).where(Result.attempt_id == attempt.id).order_by(Result.version.desc()))
         report = Report(version=row.version, policy=row.policy, evaluated_at=row.evaluated_at,
-                        marks=row.marks, percentage=row.percentage, **row.evidence)
+                        marks=row.marks, percentage=row.percentage, sections=row.evidence["sections"],
+                        skills=row.evidence["skills"], totals=row.evidence["totals"])
         outcome = Outcome(status="evaluated", result=report)
     elif attempt.state in ("submitted", "evaluating"):
         job = db.get(Job, attempt.id)

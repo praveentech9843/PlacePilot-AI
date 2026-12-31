@@ -101,6 +101,9 @@ def finish(db: Session, lease: tuple[UUID, UUID], result: evaluation.Evaluation 
         attempt.state = "submitted"
     else:
         evidence = jsonable_encoder({
+            "items": {str(key): {"outcome": outcome, "verdict": result.coding[key].status,
+                                 "marks": str(result.coding[key].marks)} if key in result.coding
+                      else {"outcome": outcome} for key, outcome in result.outcomes.items()},
             "sections": {code: asdict(value) for code, value in result.sections.items()},
             "skills": [dict(section=code, skill=skill, **asdict(value))
                        for (code, skill), value in result.skills.items()],

@@ -1,11 +1,12 @@
 from alembic import context
-from app import assessment_models, bank_models
+from app import assessment_models, bank_models, diagnosis_models
 from app.database import Settings, database_engine
 from app.models import Base
 
 metadata = Base.metadata
 assert bank_models.Question.metadata is metadata
 assert assessment_models.Attempt.metadata is metadata
+assert diagnosis_models.Finding.metadata is metadata
 
 if context.is_offline_mode():
     context.configure(dialect_name="postgresql", target_metadata=metadata, literal_binds=True)

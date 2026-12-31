@@ -4,7 +4,7 @@
 
 `placepilot-progression-v1` proposes an interview preparation pathway at 60/100 or above and a diagnosis and focused preparation pathway below 60/100. The rule applies only to finalized PlacePilot practice marks under the compatible 100-mark policy. It has no standing as a TCS shortlist cutoff or hiring prediction.
 
-The proposal is inactive. Activation requires explicit owner approval and a dated independent review identifying the policy version, scoring compatibility, threshold, evidence, reviewer and decision. Keep these records private. This release displays the proposal without assigning students a pathway. Interview reflection is optional for every finalized result. Diagnosis and AI mentoring remain unavailable.
+The proposal is inactive. Activation requires explicit owner approval and a dated independent review identifying the policy version, scoring compatibility, threshold, evidence, reviewer and decision. Keep these records private. This release displays the proposal without assigning students a pathway. Interview reflection and [evidence-based diagnosis](diagnosis.md) are optional for every finalized result. AI mentoring remains unavailable.
 
 ## PlacePilot practice policy
 

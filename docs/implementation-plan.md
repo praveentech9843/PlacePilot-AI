@@ -1,6 +1,6 @@
 # Phase-wise implementation plan
 
-**Current boundary — Phase 5B only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
+**Current boundary — Phase 6A only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
 
 ## Phase 0 — Product definition
 
@@ -67,6 +67,8 @@ Deliver the briefing, timed workspaces, server-side saves, section locking, subm
 Exit when a full controlled run produces reproducible measures from submitted responses. Verify refresh, two tabs, late writes, loss of connection, idle deadlines, abandonment, duplicate submission and worker restart. Check that partial grading cannot publish a final metric, self-reports stay separate and a corrected result preserves its audit trail.
 
 ### Phase 6 — Diagnosis and focused preparation
+
+Phase 6A implements [evidence-based diagnosis](diagnosis.md), provisional practice priorities and student context and disputes. Verify the current result, evidence references, insufficient evidence and supersession. Phase 6B covers preparation plans, practice and task progress.
 
 Deliver evidence-based findings, context and dispute handling, non-AI recommendations, editable plans, reviewed practice and saved task progress. Record exposure across assessment and practice.
 
