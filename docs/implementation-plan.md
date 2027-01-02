@@ -1,6 +1,6 @@
 # Phase-wise implementation plan
 
-**Current boundary — Phase 6B only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
+**Current boundary — Phase 7 only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
 
 ## Phase 0 — Product definition
 
@@ -76,7 +76,7 @@ Exit when every finding points to its evidence, sparse evidence suppresses unsup
 
 ### Phase 7 — Personal AI mentor
 
-Add the consent-controlled provider adapter, follow-up conversation, validated references, plan suggestions and service fallback. Review provider data handling before sending student context.
+The [personal mentor](mentor.md) uses a consent-controlled Gemini adapter, follow-up conversation, validated references, plan suggestions and service fallback. Review provider data handling before sending student context. A live provider check requires a configured key.
 
 Exit when opt-out and revoked consent prevent dispatch, cross-account and active assessment data stay excluded, and unsupported advice is rejected. Provider outages leave manual preparation available. Accepted edits change only the plan, never scores or submissions.
 
@@ -119,5 +119,5 @@ Phases indicate primary delivery and significant follow-up work. Quality require
 | --- | --- | --- |
 | Phase 2 | Which mail service, age scope, data retention and deletion windows apply? | Use server-managed sessions. Resolve the remaining policies before collecting real student data. Keep AI consent off by default. |
 | Phase 4 | Who reviews content and rights? What rubric, evidence minimum, accommodations, coding languages and execution service are appropriate? | Review the provisional difficulty assignments and skill matches before publication. Keep unsupported employer details unknown. |
-| Phase 7 | Which AI provider, budget, region and conversation retention policy are acceptable? | Use a replaceable provider and minimal context. Preserve a full non-AI preparation path. |
+| Phase 7 | Which paid quota, region and conversation retention policy are acceptable? | Gemini is the initial provider. Keep dispatch disabled pending operator confirmation and student consent. Preserve a full non-AI preparation path. |
 | Phase 9 | What pilot size, deployment environment, service targets and support ownership apply? | Confirm capacity and operational budgets with the pilot owner before release testing. |

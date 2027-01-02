@@ -25,7 +25,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-it.each(['/dashboard', '/profile', '/onboarding', '/logout', '/assessment', '/assessment/abc', '/assessment/abc/diagnosis', '/preparation', '/preparation/abc'])('guards %s before showing private content', async path => {
+it.each(['/dashboard', '/profile', '/onboarding', '/logout', '/assessment', '/assessment/abc', '/assessment/abc/diagnosis', '/preparation', '/preparation/abc', '/mentor', '/mentor/abc'])('guards %s before showing private content', async path => {
   request.mockResolvedValueOnce(failure(401, 'unauthorized'))
   open(path)
   expect(screen.getByRole('status').textContent).toContain('Restoring')
@@ -97,5 +97,26 @@ it('handles stale preparation revisions without retrying a rejected plan', async
   const [path, options] = request.mock.calls[0]
   expect(path).toBe('/api/v1/preparation/' + id)
   expect(options.headers.get('X-CSRF-Token')).toBe(csrf)
+  expect(options.body).not.toContain(csrf)
+})
+
+it('requires a separate consent decision and sends only the selected learning request', async () => {
+  const { mentor } = await import('./mentorApi')
+  const csrf = crypto.randomUUID()
+  const id = crypto.randomUUID()
+  const api = mentor(csrf)
+  const view = { provider: 'configured' as const, model: 'gemini-3.8-flash', notice: 'gemini-paid-v1',
+    consent: false, consent_revision: 0, active: false, attempt_id: id, result_version: 1, goal: null,
+    plan_revision: null, revision: 0, skills: [], messages: [], more: false }
+  request.mockResolvedValueOnce(Response.json({ consent: true, consent_revision: 1 }))
+    .mockResolvedValueOnce(failure(403, 'mentor_consent'))
+  await api.consent(view, true)
+  await expect(api.send({ ...view, consent: true, consent_revision: 1 }, {
+    finding_id: crypto.randomUUID(), question: 'Explain the method', minutes: 15, style: 'brief',
+  })).rejects.toMatchObject({ code: 'mentor_consent' })
+  const [path, options] = request.mock.calls[1]
+  expect(path).toBe('/api/v1/mentor/' + id + '/messages')
+  expect(options.headers.get('X-CSRF-Token')).toBe(csrf)
+  expect(JSON.parse(options.body)).toMatchObject({ consent_revision: 1, result_version: 1 })
   expect(options.body).not.toContain(csrf)
 })

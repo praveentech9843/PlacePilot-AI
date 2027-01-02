@@ -94,10 +94,12 @@ try {
     if (width === 768) await inspect(page, 'tablet', true)
   }
   await page.setViewportSize({ width: 1487, height: 1058 })
-  for (const name of ['Mentor', 'Progress']) {
-    await link(name).click()
-    assert.ok(await page.evaluate(() => Boolean(document.querySelector(':target'))))
-  }
+  await link('Mentor').click()
+  await page.getByRole('heading', { name: 'Your personal mentor' }).waitFor()
+  await page.getByText('Complete a drive to get personalized guidance.', { exact: false }).waitFor()
+  await link('Home').click()
+  await link('Progress').click()
+  assert.ok(await page.evaluate(() => Boolean(document.querySelector(':target'))))
   await button('How drives work').click()
   await inspect(page, 'guide')
   await page.keyboard.press('Escape')

@@ -24,7 +24,7 @@ function Navigation({ close, saved }: { close?: () => void; saved: boolean }) {
     <Link to="/drives" aria-current={!home ? 'page' : undefined} onClick={close}><Landmark />Company drives</Link>
     {saved ? <Link to="/assessment" onClick={close}><Calendar />My drive</Link>
       : <span aria-disabled="true"><Calendar />My drive<LockKeyhole aria-label="Unavailable" /></span>}
-    <a href="/dashboard#mentor" onClick={close}><UsersRound />Mentor</a>
+    <Link to="/mentor" onClick={close}><UsersRound />Mentor</Link>
     <a href="/dashboard#progress" onClick={close}><ChartNoAxesColumnIncreasing />Progress</a>
     <Link to="/profile" onClick={close}><UserRound />Profile</Link>
     <Link to="/logout" onClick={close}><LogOut />Sign out</Link>
@@ -97,7 +97,7 @@ export function Dashboard({ user, profile, onError }: {
           </div></div>
         </section>
         <section className="mentor card" id="mentor" tabIndex={-1}>
-          <Sparkles /><div><h2>Your personal mentor</h2><p>Mentoring is not yet available.</p></div>
+          <Sparkles /><div><h2>Your personal mentor</h2><Link className="guide-link" to="/mentor">Open mentor</Link></div>
         </section>
       </div>
       </>}

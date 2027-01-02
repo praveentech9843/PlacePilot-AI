@@ -244,6 +244,13 @@ def owned_task(db, principal, attempt_id, task_id):
 @router.put("/{attempt_id}/tasks/{task_id}")
 def edit(attempt_id: UUID, task_id: UUID, data: Change, principal: Writer, db: DB) -> Overview:
     attempt, result, plan, task = owned_task(db, principal, attempt_id, task_id)
+    apply_change(db, plan, task, data)
+    response = overview(db, attempt, result, plan)
+    db.commit()
+    return response
+
+
+def apply_change(db: Session, plan: Plan, task: Task, data: Change):
     if data.revision != plan.revision:
         raise ApiError(409, "plan_conflict", "Refresh the current preparation plan.")
     budget = db.get(PlanVersion, (plan.id, plan.revision)).minutes
@@ -255,9 +262,6 @@ def edit(attempt_id: UUID, task_id: UUID, data: Change, principal: Writer, db: D
     db.add(TaskEvent(task_id=task.id, revision=plan.revision, status=data.status,
                      minutes=data.minutes, activity=data.activity.strip()))
     db.flush()
-    response = overview(db, attempt, result, plan)
-    db.commit()
-    return response
 
 
 @router.post("/{attempt_id}/tasks/{task_id}/practice")

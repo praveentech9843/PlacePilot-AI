@@ -10,6 +10,15 @@ export type Profile = {
 }
 
 const errors: Record<string, string> = {
+  mentor_active: 'Finish the timed drive before asking your mentor.',
+  mentor_stale: 'Your study evidence or consent changed. Refresh to continue.',
+  mentor_consent: 'Review your consent settings before continuing.',
+  mentor_rate: 'Wait a minute before sending another question.',
+  mentor_invalid: 'The reply could not be verified. Try a different learning question.',
+  mentor_question: 'Ask about a learning concept without personal information, code or exam answers.',
+  mentor_unavailable: 'The mentor is unavailable. You can continue your study plan.',
+  mentor_missing: 'This suggestion is unavailable for your current result.',
+  mentor_context: 'Choose a shorter learning request.',
   finding_missing: 'This finding has changed. Refresh the diagnosis to see the latest version.',
   pilot_registered: 'The pilot owner has registered. Please sign in.',
   target_locked: 'Finish your active assessment before changing your target.',
@@ -56,7 +65,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function request<T>(path: string, method = 'GET', data?: object, csrf?: string): Promise<T> {
+export async function request<T>(path: string, method = 'GET', data?: object, csrf?: string, timeout = 15000): Promise<T> {
   const headers = new Headers()
   if (data) headers.set('Content-Type', 'application/json')
   if (csrf) headers.set('X-CSRF-Token', csrf)
@@ -64,7 +73,7 @@ export async function request<T>(path: string, method = 'GET', data?: object, cs
     const response = await fetch('/api/v1' + path, {
       method, headers, credentials: 'same-origin', cache: 'no-store',
       body: data ? JSON.stringify(data) : undefined,
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(timeout),
     })
     if (response.status === 204) return undefined as T
     const body = await response.json()

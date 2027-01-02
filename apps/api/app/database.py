@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     web_origin: str = "http://127.0.0.1:5173"
     session_hours: int = Field(default=12, ge=1, le=168)
     pilot: bool = False
+    gemini_api_key: SecretStr | None = None
+    gemini_model: str = "gemini-3.8-flash"
+    gemini_reviewed: bool = False
 
     @model_validator(mode="after")
     def validate_origin(self):

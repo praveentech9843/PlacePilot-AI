@@ -1,3 +1,11 @@
+# Phase 7 verification record
+
+The [personal mentor](mentor.md) starts from `3bd7ac6c1b37d3e467c52ff4e2aba1743c26fc1c`. The installed Gemini Python SDK is `google-genai 3.12.0`. The default model is `gemini-3.8-flash`. The local API reports a missing key. Live provider verification remains pending. No student data was sent to Google.
+
+- The application, test and pilot databases passed Alembic checks at `0010_mentor`. Read-only fingerprints matched across migration for the pilot account, frozen assessment, 62 saves, 24 findings, original 20/100 result, preparation plan, task history and one practice session. The 124 assessment and 44 learning drafts matched the private batches. The pilot has no mentor consents or messages. Standard release still requires review.
+- The API passed 86 tests, including consent withdrawal during a call, ownership, stale evidence, blocked active drives, private context exclusion, invalid references, provider failures, follow-ups and approval of plan changes. The web suite passed 21 tests. ESLint, TypeScript, the production build and the dependency lock check passed.
+- Edge passed the standard missing-key journey and the isolated pilot journey with a technical provider double. The pilot test checked the disclosure, consent, evidence navigation, follow-up, acceptance, dismissal, saved history and opt-out. At 390 and 1440 pixels, the tested screens reported zero axe violations and no horizontal overflow. The local `.artifacts/technical-mentor-*` screenshots depict isolated tests.
+
 # Phase 6B verification record
 
 Resumed from `00ea4333d31dfbb8fb6a162d976b309a0b274542` and the existing preparation changes. The [preparation contract](preparation-api.md) describes the evidence, study time, task history, untimed practice and progress views.

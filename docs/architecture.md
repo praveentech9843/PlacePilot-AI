@@ -14,7 +14,7 @@ flowchart TD
     Migration[Alembic migration process] --> DB
     Worker[Python job worker] -->|Claim jobs and persist results via SQLAlchemy| DB
     Worker -->|Restricted execution requests| Runner[Isolated code runner]
-    Worker -->|Consented, minimized context| Mentor[AI provider adapter]
+    API -->|Consented, minimized context| Mentor[AI provider adapter]
     Review[Reviewed content revisions] --> Domain
 ```
 
@@ -41,11 +41,11 @@ Phase 1 implements the two health endpoints. Phase 2A implements the [account an
 | Resource group | Operations and guarantees |
 | --- | --- |
 | `GET /health/live`, `GET /health/ready` | Distinguish a running process from a usable database and expected migration revision. Return minimal status. |
-| `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/me`, `/profile` | Server-managed sessions and owner-only access. Recovery, consent and privacy requests remain future work. |
+| `/auth/register`, `/auth/login`, `/auth/logout`, `/auth/me`, `/profile` | Server-managed sessions and owner-only access. Recovery and general privacy requests remain future work. Mentor consent has its own contract. |
 | `/catalogue`, `/target`, `/source-issues` | Phase 3 provides authenticated browsing, owner-only target selection and private source reports. See the [contract](catalogue.md). |
 | `/attempts`, `/attempts/{id}/responses`, `/attempts/{id}/sections` | Preflight, start, fetch open state, save with revision, lock section, abandon or submit. Bind server time, attempt revision and deadline to responses. |
 | `/results`, `/findings`, `/reflections`, `/issues` | Retrieve current status and evidence, save personal notes, dispute and follow reviewed corrections. |
-| `/mentor`, `/plans`, `/practice`, `/progress` | Consent-checked guidance, accepted plan changes, task events, history and eligible comparisons. A fresh check uses the attempts contract with a baseline reference. |
+| `/mentor`, `/preparation` | Consent-checked guidance, accepted plan changes, task events, self-paced practice and history. |
 
 All domain routes share the `/api/v1` prefix. Publish typed request and response schemas through FastAPI's OpenAPI contract. Use explicit error codes, safe messages, retry guidance and request IDs. Distinguish validation, missing access, stale state, unavailable inventory and provider failure. Paginate histories. Never trust a client-supplied owner, computed score or timestamp.
 
@@ -58,6 +58,8 @@ The attempt pins the target, drive version, policy digest and allocated question
 Phase 6A uses the latest finalized result and pinned allocation history to generate [diagnosis findings](diagnosis.md). Under the attempt lock, the API saves one set for each result and rule version. The current result determines which findings can be read or disputed. Superseded evidence and student feedback remain available for audit. Earlier results use the frozen objective response comparison and stored coding aggregates. The API never executes code.
 
 Phase 6B connects [preparation](preparation-api.md) to the current result version and skill finding IDs. The attempt lock serializes plan acceptance, edits and exposure. Each edit appends a plan version and task event. The learning service selects only eligible learning families and subtracts both assessment and practice exposure. A unique student and family pair records the first presentation. Objective grading uses the pinned private key. Python grading uses a leased job on the existing worker, with a result-version check before and after execution. Practice writes stay in the preparation tables. Typed evidence is available without an external AI provider.
+
+Phase 7 adds the [mentor](mentor.md). A separate synchronous coaching request reserves a rate-limited turn, releases its transaction before the provider call and rechecks the authenticated session, consent revision, active drive and evidence before saving. The adapter receives per-request skill references. Students approve changes through the shared preparation validator. Assessment grading remains on the isolated worker.
 
 1. **Start.** Check ownership, published version, required services and timing option. In one transaction serialize starts for the student, reject conflicting active work, allocate an eligible complete form, record reservations and open the first section. Rechecking freshness here closes the gap after preflight. Record exposed families before serving content. A failed allocation rolls back as a unit.
 2. **Save and advance.** Resolve elapsed windows against server time before each mutation. Lock the current section and check its revision and deadline. Commit before acknowledgment. Reject stale or late edits with the current state. A background deadline check advances idle attempts using the same transition rules. Repeated operations with the same key and input return the previous outcome.

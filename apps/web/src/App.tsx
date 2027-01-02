@@ -7,6 +7,7 @@ import { Status } from './Status'
 import { Assessment } from './Assessment'
 import { DiagnosisScreen } from './Diagnosis'
 import { Preparation } from './Preparation'
+import { Mentor } from './Mentor'
 
 type Session = { user: Identity; profile: Profile | null }
 
@@ -29,7 +30,8 @@ export function App() {
       '/dashboard': 'Your preparation', '/status': 'Service status',
       '/drives': 'Company drives',
     }
-    document.title = (pathname.startsWith('/assessment') ? 'Placement assessment' : titles[pathname] ?? 'Home') + ' | PlacePilot AI'
+    const title = pathname.startsWith('/mentor') ? 'Personal mentor' : pathname.startsWith('/assessment') ? 'Placement assessment' : titles[pathname]
+    document.title = (title ?? 'Home') + ' | PlacePilot AI'
     window.scrollTo(0, 0)
     document.querySelector('h1')?.focus()
   }, [pathname])
@@ -137,7 +139,7 @@ function StudentApp() {
   const home = profile ? '/dashboard' : '/onboarding'
   const destination = location.state?.returnTo
   const resume = profile && location.pathname === '/login' && typeof destination === 'string'
-    && /^\/(assessment(\/[a-f0-9-]+(\/diagnosis)?)?|preparation(\/[a-f0-9-]+)?)$/.test(destination)
+    && /^\/(assessment(\/[a-f0-9-]+(\/diagnosis)?)?|(preparation|mentor)(\/[a-f0-9-]+)?)$/.test(destination)
   async function save(fields: Profile) {
     try {
       const updated = await accounts.save(fields, user.csrf_token)
@@ -163,6 +165,7 @@ function StudentApp() {
       {profile && <Route path="/assessment/:id?" element={<Assessment key={location.pathname} user={user} profile={profile} onError={privateError} />} />}
       {profile && <Route path="/assessment/:id/diagnosis" element={<DiagnosisScreen key={location.pathname} user={user} onError={privateError} />} />}
       {profile && <Route path="/preparation/:id?" element={<Preparation key={location.pathname} user={user} onError={privateError} />} />}
+      {profile && <Route path="/mentor/:id?" element={<Mentor key={location.pathname} user={user} onError={privateError} />} />}
       <Route path="*" element={<Navigate replace to={resume ? destination : home} />} />
     </Routes>
   )

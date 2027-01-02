@@ -54,6 +54,7 @@ export function Preparation({ user, onError }: Props) {
     <header className="exam-head"><Brand />
       <div className="action-row">
         {plan && <Link to={'/assessment/' + plan.attempt_id + '/diagnosis'}><ArrowLeft size={18} /> Diagnosis</Link>}
+        {plan && <Link to={'/mentor/' + plan.attempt_id}>Mentor</Link>}
         <Link to="/dashboard">Home</Link>
       </div>
     </header>

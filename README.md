@@ -1,6 +1,8 @@
 # PlacePilot AI
 
-**Phase 6B** adds a [personalized study plan and self-paced practice](docs/preparation-api.md). Open **My drive**, choose **View results**, then **View diagnosis** and **Open preparation**. Choose skills and study time before accepting a plan. Return through **My preparation** on the dashboard. Task completion is self-reported. The server records actual practice outcomes separately.
+**Phase 7** adds the [personal AI placement mentor](docs/mentor.md). Open **Mentor** from the dashboard or **Ask your mentor** from diagnosis. After a finalized drive, review the sharing notice, choose a skill and ask for a learning example. Check the evidence and decide whether to apply a proposed change. Gemini needs a private server key, operator review and student consent. The local pilot currently has no key.
+
+The [personalized study plan and self-paced practice](docs/preparation-api.md) work independently. Open **My drive**, choose **View results**, then **View diagnosis** and **Open preparation**. Choose skills and study time before accepting a plan. Return through **My preparation** on the dashboard. Task completion is self-reported. The server records actual practice outcomes separately.
 
 The [local pilot](http://127.0.0.1:5176/preparation) has 40 objective exercises and four Python exercises across 22 skills. These original AI-authored drafts await human review. Standard learning requires publication. The [diagnosis contract](docs/diagnosis.md) explains the evidence limits.
 

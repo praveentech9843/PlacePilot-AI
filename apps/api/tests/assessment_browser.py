@@ -12,6 +12,7 @@ from unittest.mock import patch
 import uvicorn
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
+from pydantic import SecretStr
 
 from app import assessment, assessment_worker, evaluation, inventory as availability, main, runner, scoring
 from app.assessment_models import IntegrityEvent, Job, Result
@@ -19,6 +20,9 @@ from app.bank_models import Question
 from app.preparation_models import Practice
 from app.database import API_DIR, database_engine
 from app.question_bank import Submission, ingest
+from app.mentor_provider import Gemini
+from app.mentor_models import Message
+from tests.test_mentor import technical_reply
 from tests.test_assessment import isolated_schema, inventory
 from tests.test_bank import payload, release
 
@@ -68,6 +72,9 @@ def grade(schema, pilot):
 
 def run():
     pilot = "--pilot" in sys.argv
+    # Force the test adapter and discard any local provider configuration in this process.
+    os.environ["PLACEPILOT_GEMINI_API_KEY"] = ""
+    os.environ["PLACEPILOT_GEMINI_REVIEWED"] = "false"
     os.environ["PLACEPILOT_ENVIRONMENT"] = "development"
     os.environ["PLACEPILOT_WEB_ORIGIN"] = "http://127.0.0.1:5175"
     if not runner.verified():
@@ -83,6 +90,7 @@ def run():
             patch.object(main, "database_engine", return_value=engine), \
             patch.object(scoring, "policy_reviewed", return_value=not pilot), \
             patch.object(availability, "policy_reviewed", return_value=not pilot), \
+            patch.object(Gemini, "generate", lambda self, context: technical_reply(context)), \
             patch.object(assessment, "open_section", short_window):
         listener.bind(("127.0.0.1", 8012))
         if pilot:
@@ -101,14 +109,20 @@ def run():
                     break
                 time.sleep(0.1)
             assert server.started and main.app.state.engine is engine
+            if "--mentor" in sys.argv:
+                main.app.state.settings.gemini_api_key = SecretStr("isolated-browser-test")
+                main.app.state.settings.gemini_reviewed = True
+                main.app.state.settings.gemini_model = "gemini-3.8-flash"
             with Session(engine) as db:
                 assessment_worker.heartbeat(db)
-            subprocess.run(["node", "scripts/assessment-browser.mjs", *(["--pilot"] if pilot else [])], cwd=API_DIR.parents[1],
-                           check=True, timeout=270)
+            subprocess.run(["node", "scripts/assessment-browser.mjs", *sys.argv[1:]], cwd=API_DIR.parents[1],
+                           check=True, timeout=360)
             worker.join(10)
             assert worker.exitcode == 0
             with Session(engine) as db:
                 observed = set(db.scalars(select(IntegrityEvent.kind)))
+                if "--mentor" in sys.argv:
+                    assert len(db.scalars(select(Message)).all()) == 2
                 assert len(db.scalars(select(Practice).where(Practice.state == "graded")).all()) == 2
                 assert {"visibility_change", "fullscreen_exit", "connection_interruption"} <= observed, observed
                 print("Worker finalized one technical submission. Verified observations:", sorted(observed))

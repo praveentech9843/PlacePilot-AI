@@ -6,7 +6,7 @@ Screen IDs describe user-facing views. Related views may share a route or use an
 
 The [approved dashboard image](design/dashboard.png) and [design system](design/README.md) guide the student UI. The Phase 1 status shell is available at `/status`.
 
-Phase 2B provides `/login`, `/register`, `/onboarding`, `/profile`, `/logout` and `/dashboard`. Phase 3 adds protected `/drives` for selection, sources and private reports. The drive guide explains the preparation loop. Mentor and progress links lead to availability messages. The following inventory includes future phases.
+Phase 2B provides `/login`, `/register`, `/onboarding`, `/profile`, `/logout` and `/dashboard`. Phase 3 adds protected `/drives` for selection, sources and private reports. The drive guide explains the preparation loop. Phase 7 adds [Mentor](mentor.md) at `/mentor` and `/mentor/{attempt_id}`. Students can review consent, choose a skill, ask a question and approve a task change. The following inventory includes future phases.
 
 In Phase 5, S07 explains strict drive and flexible learning modes. S08–S10 show applicable warnings and recovery actions. S20 provides a way to report an interruption.
 

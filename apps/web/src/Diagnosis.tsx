@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, BookOpen, Clock3, Code2, Flag, Sparkles } from 'lucide-react'
 import { Brand } from './Dashboard'
 import { ApiError } from './api'
@@ -14,6 +14,16 @@ export function DiagnosisScreen({ user, onError }: Props) {
   const api = useMemo(() => attemptApi(id, user.csrf_token), [id, user.csrf_token])
   const [report, setReport] = useState<Diagnosis>()
   const [failure, setFailure] = useState('')
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (!report || !hash.startsWith('#finding-')) return
+    const element = document.getElementById(hash.slice(1))
+    if (element instanceof HTMLDetailsElement) {
+      element.open = true
+      element.scrollIntoView({ block: 'start' })
+      element.querySelector('summary')?.focus()
+    }
+  }, [report, hash])
   useEffect(() => {
     let active = true
     api.diagnosis().then(data => {
@@ -61,7 +71,10 @@ function Overview({ report, api, onError }: { report: Diagnosis; api: AttemptApi
     </section>
     <section className="paper">
       <h2>Where to focus first</h2>
-      <Link className="btn" to={'/preparation/' + id}>Open preparation</Link>
+      <div className="action-row">
+        <Link className="btn" to={'/preparation/' + id}>Open preparation</Link>
+        <Link className="line-action" to={'/mentor/' + id}>Ask your mentor</Link>
+      </div>
       <p>{repeated.length ? 'Start with the skills showing the most incorrect answers. Review your reasoning one step at a time.'
         : 'Use the observations below to decide what to practise next.'}</p>
       <p className="subtle">Provisional PlacePilot rule · At least three answered families and two incorrect answers suggest a practice priority. This rule awaits review. A single drive gives limited evidence.</p>
@@ -113,7 +126,7 @@ function FindingRow({ finding, api, onError }: { finding: Finding; api: AttemptA
       else setStatus(error instanceof Error ? error.message : 'Unable to save your note.')
     } finally { setBusy(false) }
   }
-  return <details className="finding">
+  return <details className="finding" id={'finding-' + finding.id}>
     <summary>
       <span>{title} <small>{finding.skill && sectionNames[finding.section]}</small></span>
       <span>{count}{notes.some(n => n.kind === 'dispute') && ' · Disputed'}</span>
