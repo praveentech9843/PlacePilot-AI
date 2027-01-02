@@ -49,6 +49,7 @@ const groups = [
 ]
 
 function Overview({ report, api, onError }: { report: Diagnosis; api: AttemptApi; onError: Props['onError'] }) {
+  const { id } = useParams()
   const repeated = report.findings.filter(f => f.kind === 'practice')
   const expired = report.findings.filter(f => f.expired).length
   return <>
@@ -60,6 +61,7 @@ function Overview({ report, api, onError }: { report: Diagnosis; api: AttemptApi
     </section>
     <section className="paper">
       <h2>Where to focus first</h2>
+      <Link className="btn" to={'/preparation/' + id}>Open preparation</Link>
       <p>{repeated.length ? 'Start with the skills showing the most incorrect answers. Review your reasoning one step at a time.'
         : 'Use the observations below to decide what to practise next.'}</p>
       <p className="subtle">Provisional PlacePilot rule · At least three answered families and two incorrect answers suggest a practice priority. This rule awaits review. A single drive gives limited evidence.</p>

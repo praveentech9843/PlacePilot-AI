@@ -21,7 +21,8 @@ def main():
             select(Question, PrivateAnswer).join(PrivateAnswer, PrivateAnswer.question_id == Question.id)
             .join(QuestionSource, QuestionSource.id == Question.source_id)
             .where(QuestionSource.campaign == CAMPAIGN, QuestionSource.drive_version == VERSION,
-                   Question.format == "coding", QuestionSource.origin == "original_practice")
+                   Question.format == "coding", QuestionSource.origin == "original_practice",
+                   QuestionSource.scope == "assessment")
             .order_by(Question.locator)
         ).all()
         if len(rows) != 4:

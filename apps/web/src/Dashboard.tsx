@@ -91,7 +91,10 @@ export function Dashboard({ user, profile, onError }: {
         </section>
         <section className="progress card" id="progress" tabIndex={-1}>
           <h2>Your progress</h2>
-          <div><Books /><Link className="guide-link" to="/assessment">View assessment history</Link></div>
+          <div><Books /><div className="progress-links">
+            <Link className="guide-link" to="/preparation">My preparation</Link>
+            <Link className="guide-link" to="/assessment">View assessment history</Link>
+          </div></div>
         </section>
         <section className="mentor card" id="mentor" tabIndex={-1}>
           <Sparkles /><div><h2>Your personal mentor</h2><p>Mentoring is not yet available.</p></div>
@@ -106,7 +109,7 @@ export function Dashboard({ user, profile, onError }: {
       <ol>
         <li><strong>Choose a company and role.</strong> Review the drive structure and the sources behind it.</li>
         <li><strong>Simulate each round.</strong> See which answers and timing patterns explain where you struggled.</li>
-        <li><strong>Practise specific skills.</strong> Choose AI mentoring or build your own plan from your results.</li>
+        <li><strong>Practise specific skills.</strong> Build your own plan from your results.</li>
         <li><strong>Try fresh material.</strong> Compare similar attempts to track your progress.</li>
       </ol>
       <p className="profile-summary">{profile.degree} · {profile.department} · Class of {profile.graduation_year}</p>

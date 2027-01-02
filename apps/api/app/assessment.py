@@ -17,6 +17,7 @@ from app.evaluation import evaluate_form, resolve
 from app.inventory import assessment_status, developer_pilot, inventory, shortages, worker_available
 from app.models import Claim, Drive, LoginSession, Selection, Source, StudentProfile
 from app.publication import CAMPAIGN, PUBLISHER, URL, VERSION
+from app.preparation_models import Practice
 
 random = SystemRandom()
 
@@ -125,7 +126,8 @@ def write_time(db: Session, attempt: Attempt, revision: int) -> datetime:
 def choose(db: Session, owner: UUID) -> list[tuple[Question, Family]]:
     _, available, _, _ = inventory(db, CAMPAIGN, VERSION, for_assessment=True)
     excluded = set(db.scalars(select(Exposure.family_id).where(Exposure.user_id == owner)))
-    if shortages(available, PER_FORM, excluded):
+    learned = set(db.scalars(select(Practice.family_id).where(Practice.user_id == owner)))
+    if shortages(available, PER_FORM, excluded | learned):
         raise ApiError(409, "inventory_shortage", "Two independent forms are required.")
     # Only the first assessment is supported. Preserve the other form for a future phase.
     if excluded:
@@ -139,7 +141,7 @@ def choose(db: Session, owner: UUID) -> list[tuple[Question, Family]]:
                QuestionSource.scope == "assessment", Review.status == assessment_status(db))
     )
     for q in questions:
-        if q.family_id in available and available[q.family_id][1] == "assessment":
+        if q.family_id not in learned and q.family_id in available and available[q.family_id][1] == "assessment":
             pool[q.form, available[q.family_id][0]].append(q)
     if all(len(pool[form, key]) >= n for form in ("A", "B") for key, n in PER_FORM.items()):
         form = random.choice(("A", "B"))

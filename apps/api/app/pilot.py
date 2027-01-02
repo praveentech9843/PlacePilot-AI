@@ -45,12 +45,13 @@ def drafts(path: Path):
     return items
 
 
-def check_import(db: Session, items):
+def check_import(db: Session, items, scope="assessment"):
     rows = db.execute(select(Question, Family, QuestionSource, PrivateAnswer, Review)
                       .join(Family, Question.family_id == Family.id)
                       .join(QuestionSource, Question.source_id == QuestionSource.id)
                       .join(PrivateAnswer, PrivateAnswer.question_id == Question.id)
-                      .join(Review, Review.question_id == Question.id)).all()
+                      .join(Review, Review.question_id == Question.id)
+                      .where(QuestionSource.scope == scope)).all()
     if len(rows) != len(items) or {q.locator for q, *_ in rows} != items.keys():
         raise ValueError("Pilot inventory differs from the private drafts")
     for question, family, source, answer, review in rows:
@@ -69,7 +70,8 @@ def check_import(db: Session, items):
         if options != item.options or (answer.cases or []) != values["cases"]:
             raise ValueError("Pilot answer mismatch")
     status = summary(db, CAMPAIGN, VERSION)
-    if status.pair_shortage or status.assessment_families != len(items):
+    count = status.assessment_families if scope == "assessment" else status.learning_families
+    if status.pair_shortage or count != len(items):
         raise ValueError("Pilot inventory unavailable")
     if set(db.scalars(select(Target.goal).where(Target.campaign == CAMPAIGN, Target.version == VERSION))) != set(GOALS):
         raise ValueError("Pilot target mismatch")
@@ -84,7 +86,8 @@ def load_inventory():
         if not db.get(Drive, (CAMPAIGN, VERSION)):
             publish(db)
             db.flush()
-        if not db.scalar(select(Question.id).limit(1)):
+        if not db.scalar(select(Question.id).join(QuestionSource, Question.source_id == QuestionSource.id)
+                         .where(QuestionSource.scope == "assessment").limit(1)):
             for item in items.values():
                 ingest(db, item, "developer-pilot-import")
             db.flush()
@@ -94,7 +97,7 @@ def load_inventory():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["init", "import", "verify", "references", "api", "worker", "status"])
+    parser.add_argument("action", choices=["init", "import", "learning", "verify", "references", "api", "worker", "status"])
     parser.add_argument("--wait", action="store_true", help="Wait for the initial worker heartbeat")
     args = parser.parse_args()
     action = args.action
@@ -104,6 +107,9 @@ def main():
         initialize()
     elif action == "import":
         load_inventory()
+    elif action == "learning":
+        from app.learning import load_learning
+        load_learning()
     elif action == "verify":
         runner.verify()
     elif action == "references":

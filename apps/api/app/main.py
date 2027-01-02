@@ -15,6 +15,7 @@ from app.catalogue import router as catalogue_router
 from app.database import Settings, database_engine, expected_heads
 from app.diagnosis_routes import router as diagnosis_router
 from app.errors import ApiError, Error, error
+from app.preparation import router as preparation_router
 from app.routes import router
 
 
@@ -39,6 +40,7 @@ app.include_router(router)
 app.include_router(catalogue_router)
 app.include_router(assessment_router)
 app.include_router(diagnosis_router)
+app.include_router(preparation_router)
 
 
 @app.middleware("http")

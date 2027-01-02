@@ -1,3 +1,12 @@
+# Phase 6B verification record
+
+Resumed from `00ea4333d31dfbb8fb6a162d976b309a0b274542` and the existing preparation changes. The [preparation contract](preparation-api.md) describes the evidence, study time, task history, untimed practice and progress views.
+
+- Migration `0009_preparation` passed Alembic checks on the application, test and pilot databases. The pilot retained one account, one finalized assessment, 62 response saves, 24 diagnosis findings and the original 20/100 result. The existing 124 assessment and 44 learning drafts matched the private source batches. The 40 objective and four Python learning exercises cover all 22 skills. The initial import verified 20 isolated coding cases. All drafts await human review. Standard mode reports zero eligible assessment and learning families.
+- Both browsers requested sign-in for the owner account. A read-only pilot check returned 22 recommendations with two available exercises each and a verified worker. No plan or practice session was created for the owner.
+- Backend regression passed 82 tests. The web suite passed 18 tests. ESLint, TypeScript and the production build passed. The isolated Edge account and catalogue journey passed. The standard and pilot assessment journeys exercised plan acceptance, editing, postponement, resumption, objective feedback, Python grading, completion, reload and dashboard access. The worker compared the saved result and evidence before and after practice. The disposable schemas were removed.
+- Axe and overflow checks reported zero issues on the tested screens at 390 and 1440 pixels. Local captures under `.artifacts/technical-*` use anonymous technical markers. Private learning material, credentials, captures and student records stay outside Git.
+
 # Phase 6A verification record
 
 The live workspace started at `50a5440a473450a873ccb61202ab39a3e7677735`, the developer pilot milestone after Phase 5B. The [diagnosis contract](diagnosis.md) covers the provisional evidence rule, ownership and audit history.

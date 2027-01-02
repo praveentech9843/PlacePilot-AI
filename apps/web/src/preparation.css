@@ -1,0 +1,28 @@
+.preparation .exam-head a { gap: 8px }
+.prep-grid { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(0,1fr); gap: 22px; margin-top: 22px; align-items: start }
+.prep-grid .paper { min-width: 0 }
+.preparation h2 svg { color: #8b6025 }
+.priority { display: flex; gap: 16px; padding: 15px 0; border-top: 1px solid var(--line); cursor: pointer }
+.priority input { width: 20px; height: 20px; flex-shrink: 0; margin-top: 4px; accent-color: var(--green) }
+.priority span, .priority small { display: block }
+.priority small { font-size: 14px; color: var(--muted); margin-block: 4px }
+.priority:has(:checked) { background: #f2f1e2; padding-inline: 12px }
+.plan-choice { position: sticky; top: 16px; max-height: 93vh; overflow: auto }
+.plan-choice input, .edit-task input, .edit-task textarea { display: block; width: 100%; background: white; border: 1px solid #857d69; padding: 10px; border-radius: 9px; margin-top: 5px }
+.preparation progress { width: 100%; height: 10px; border: 0; border-radius: 8px; overflow: hidden; background: #e8e3d6 }
+.preparation progress::-webkit-progress-bar { background: #e8e3d6 }
+.preparation progress::-webkit-progress-value { background: #156044 }
+.preparation progress::-moz-progress-bar { background: #156044 }
+.study-task .exam-row { flex-wrap: wrap }
+.study-task .exam-row strong { text-transform: capitalize; font-size: 15px }
+.exercise { background: #f4f1e7; padding: 20px; border-radius: 14px }
+.exercise .prompt { font-size: 17px; margin: 15px 0; white-space: pre-wrap; overflow-wrap: anywhere }
+.exercise p { overflow-wrap: anywhere }
+.study-task p { overflow-wrap: anywhere }
+.exercise button, .edit-task button, .edit-task label { margin-top: 14px }
+.exercise strong { text-transform: capitalize }
+@media (max-width: 780px) {
+  .prep-grid { grid-template-columns: minmax(0,1fr) }
+  .plan-choice { position: static; max-height: none }
+  .exercise { padding: 14px }
+}

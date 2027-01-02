@@ -1,6 +1,8 @@
 # PlacePilot AI
 
-**Phase 6A** adds evidence-based diagnosis for finalized results. Open **My drive**, choose **View results**, then **View diagnosis**. Review the saved observations, provisional priorities and supporting evidence. Add context or dispute a finding. The [diagnosis contract](docs/diagnosis.md) explains the rule and its limits.
+**Phase 6B** adds a [personalized study plan and self-paced practice](docs/preparation-api.md). Open **My drive**, choose **View results**, then **View diagnosis** and **Open preparation**. Choose skills and study time before accepting a plan. Return through **My preparation** on the dashboard. Task completion is self-reported. The server records actual practice outcomes separately.
+
+The [local pilot](http://127.0.0.1:5176/preparation) has 40 objective exercises and four Python exercises across 22 skills. These original AI-authored drafts await human review. Standard learning requires publication. The [diagnosis contract](docs/diagnosis.md) explains the evidence limits.
 
 PlacePilot AI will help students practice a specific company's placement drive, understand where they struggled, and check whether targeted preparation helped on fresh material.
 

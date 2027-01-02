@@ -146,6 +146,8 @@ def ingest(db: Session, item: Submission, operator: str) -> UUID:
         previous = db.get(Question, item.revision_of) if item.revision_of else None
         if not previous or previous.family_id != family.id:
             raise ValueError("Duplicate family. Explicitly identify the previous version.")
+        if db.get(QuestionSource, previous.source_id).scope != item.source.scope:
+            raise ValueError("A family cannot change its usage scope")
         if any(getattr(item, key) != getattr(family, key) for key in fields):
             raise ValueError("Family classification must remain stable")
         revision = db.scalar(select(func.max(Question.revision)).where(Question.family_id == family.id)) + 1

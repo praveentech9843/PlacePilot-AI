@@ -63,7 +63,7 @@ Set-Location apps/api
 .\.venv\Scripts\python.exe -m tests.browser_flow
 ```
 
-The integration suite uses the isolated test database. The migration test checks that it contains no users, companies, assessment attempts or bank sources and families, downgrades from `0008_diagnosis` to `0001_baseline` and upgrades again. Use a disposable test environment. Run the browser test after pytest and the web build. It checks the PostgreSQL identity, starts a dedicated API on 8012 and Vite preview on 5175, exercises Edge, writes local captures to `.artifacts/` and removes the temporary principal and test catalogue. Keep these two ports free. Restart the API after changing revisions so it loads the expected heads. A missing revision returns `migration_mismatch`. A failed database connection returns `database_unavailable`. Both use HTTP 503 and a request ID.
+The integration suite uses the isolated test database. The migration test checks that it contains no users, companies, assessment attempts or bank sources and families, downgrades from `0009_preparation` to `0001_baseline` and upgrades again. Use a disposable test environment. Run the browser test after pytest and the web build. It checks the PostgreSQL identity, starts a dedicated API on 8012 and Vite preview on 5175, exercises Edge, writes local captures to `.artifacts/` and removes the temporary principal and test catalogue. Keep these two ports free. Restart the API after changing revisions so it loads the expected heads. A missing revision returns `migration_mismatch`. A failed database connection returns `database_unavailable`. Both use HTTP 503 and a request ID.
 
 After the standard browser regression, run `python -m tests.assessment_browser` from `apps/api`. The separate assessment check requires a [verified local Python runner](evaluation.md#isolation-and-verification). It uses the same loopback ports, creates a disposable schema on the verified test service and removes it on exit. Only the test processes substitute the policy gate and use a five-second second section. The worker grades technical markers through the existing runner. Screenshots named `technical-*` in `.artifacts/` show isolated test activity.
 
@@ -103,6 +103,8 @@ $env:PLACEPILOT_PILOT = '1'
 $env:PLACEPILOT_WEB_ORIGIN = 'http://127.0.0.1:5176'
 .\.venv\Scripts\python.exe -m app.pilot status
 ```
+
+The existing pilot already has the 44 learning drafts. On a new isolated pilot only, after runner verification, use the same PowerShell environment and run `.\.venv\Scripts\python.exe -m app.pilot learning` with the private `.private/6b/learning.jsonl` batch. The command checks two exercises per skill, verifies the coding references and validates the stored batch. Learning availability is separate from the assessment gate. See [preparation](preparation-api.md).
 
 To stop the pilot after a session, verify the service process IDs against `.private/pilot/services.pid` and stop those three processes. From the repository root, stop its database with `docker compose --env-file .private/pilot/db.env -f compose.pilot.yaml stop pilot-db`. The volume retains the account and history. To check the journey using disposable technical markers, run `python -m tests.assessment_browser --pilot` from `apps/api` in a standard test environment with the verified runner and production web build. Keep pilot mode disabled in that terminal.
 

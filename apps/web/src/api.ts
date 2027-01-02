@@ -10,7 +10,6 @@ export type Profile = {
 }
 
 const errors: Record<string, string> = {
-  diagnosis_unavailable: 'Diagnosis requires a complete, verified result.',
   finding_missing: 'This finding has changed. Refresh the diagnosis to see the latest version.',
   pilot_registered: 'The pilot owner has registered. Please sign in.',
   target_locked: 'Finish your active assessment before changing your target.',
@@ -40,6 +39,15 @@ const errors: Record<string, string> = {
   rate_limited: 'Too many attempts. Try again in a minute.',
   invalid_input: 'Check your entries and try again.',
   database_unavailable: 'The service is unavailable. Please try again shortly.',
+  preparation_missing: 'Complete a placement drive to build a plan from your results.',
+  diagnosis_unavailable: 'Your preparation plan needs a finalized result.',
+  plan_conflict: 'The plan or result changed. Refresh to see the latest version.',
+  invalid_plan: 'Choose current priorities and allow at least five minutes per task, up to ten hours in total.',
+  task_missing: 'This task belongs to an earlier plan. Refresh to see your current result.',
+  task_inactive: 'Resume the task to continue practice.',
+  learning_unavailable: 'This exercise is unavailable. Check the current inventory and grading status.',
+  practice_missing: 'This practice session is unavailable.',
+  practice_closed: 'Your response has already been submitted. Refresh to see its status.',
 }
 
 export class ApiError extends Error {

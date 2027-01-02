@@ -10,7 +10,7 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app import assessment, evaluation, runner, scoring
+from app import assessment, evaluation, learning, runner, scoring
 from app.assessment_models import Allocation, Attempt, Job, Receipt, Result, Section, WorkerStatus
 from app.database import database_engine
 from app.models import Drive
@@ -128,6 +128,7 @@ def run_once(db: Session):
             result = None
         db.rollback()
         finish(db, lease, result)
+    learning.grade_one(db)
 
 
 def run_worker(once: bool = False):

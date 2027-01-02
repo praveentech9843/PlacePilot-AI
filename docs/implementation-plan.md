@@ -1,6 +1,6 @@
 # Phase-wise implementation plan
 
-**Current boundary — Phase 6A only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
+**Current boundary — Phase 6B only.** Finish the requested phase, verify its exit criteria, report limitations and stop. A completed checklist never starts another phase.
 
 ## Phase 0 — Product definition
 
@@ -68,7 +68,7 @@ Exit when a full controlled run produces reproducible measures from submitted re
 
 ### Phase 6 — Diagnosis and focused preparation
 
-Phase 6A implements [evidence-based diagnosis](diagnosis.md), provisional practice priorities and student context and disputes. Verify the current result, evidence references, insufficient evidence and supersession. Phase 6B covers preparation plans, practice and task progress.
+Phase 6A implements [evidence-based diagnosis](diagnosis.md), provisional practice priorities and student context and disputes. Verify the current result, evidence references, insufficient evidence and supersession. Phase 6B implements [preparation plans, practice and task progress](preparation-api.md). Verify explicit acceptance, revision conflicts, fresh learning exposure, worker isolation and saved feedback after refresh. Confirm that the original result survives all task changes and that a superseding result requires a fresh plan.
 
 Deliver evidence-based findings, context and dispute handling, non-AI recommendations, editable plans, reviewed practice and saved task progress. Record exposure across assessment and practice.
 

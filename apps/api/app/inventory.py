@@ -46,8 +46,8 @@ class Summary(BaseModel):
     sections: dict[str, int]
 
 
-def inventory(db: Session, campaign: str, version: int, *, for_assessment: bool = False):
-    pilot = for_assessment and developer_pilot(db)
+def inventory(db: Session, campaign: str, version: int, *, for_assessment: bool = False, for_learning: bool = False):
+    pilot = (for_assessment or for_learning) and developer_pilot(db)
     last = select(Review.question_id, func.max(Review.id).label("event")).group_by(Review.question_id).subquery()
     rows = db.execute(
         select(Family.id, Family.section, Family.difficulty, Family.skill, QuestionSource.origin,
@@ -78,8 +78,9 @@ def inventory(db: Session, campaign: str, version: int, *, for_assessment: bool 
             reviewed.add(family)
         eligible = status == "published"
         if pilot:
-            eligible = (status == "submitted" and origin == "original_practice"
-                        and scope == "assessment" and form in ("A", "B"))
+            eligible = (status == "submitted" and origin == "original_practice" and
+                        ((for_assessment and scope == "assessment" and form in ("A", "B"))
+                         or (for_learning and scope == "learning" and form is None)))
         eligible = eligible and not withdrawn and (not expiry or expiry >= today)
         breakdown[section, difficulty, skill, origin, scope, status, eligible, form, topic] += 1
         if eligible:
@@ -96,6 +97,9 @@ def summary(db: Session, campaign: str, version: int) -> Summary:
     from app.evaluation import evaluate_form
     pilot = developer_pilot(db)
     counts, available, _, (drafted, originals, reviewed) = inventory(db, campaign, version, for_assessment=True)
+    if pilot:
+        _, learning_pool, _, _ = inventory(db, campaign, version, for_learning=True)
+        available.update(learning_pool)
     sections = dict.fromkeys(SECTIONS, 0)
     learning = 0
     for bucket, scope in available.values():

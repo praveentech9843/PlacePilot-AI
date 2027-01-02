@@ -72,3 +72,7 @@ Use the same historical integrated blueprint for both forms. The [official patte
 For each approved section, difficulty and skill combination, let the per-form requirement be **n**. A baseline and matched reassessment require **2n** distinct, eligible assessment families after excluding all prior exposures and outstanding reservations. The availability function returns the missing families per group. Learning items and other versions of a family cannot fill the gap. A complete form requires positive coverage across all five sections. With zero eligible families, every section is short. A numerical target depends on the approved mix.
 
 Future allocation must recheck eligibility transactionally and exclude exposure across assessment, learning, explanations and coaching. Match the version, timing, scope and rubric for comparison. The current check accepts exclusions as input and creates no reservations or attempts. The user approved the original drafts and per-form counts. Human review of the difficulty and skill mix and approval of practice scoring rules remain pending. The review workflow does not authorize assessment entry.
+
+## Phase 6B learning scope
+
+The [preparation contract](preparation-api.md) uses a separate `learning` scope with no assessment form. The 44 private AI-authored learning drafts await independent review. The authorized developer pilot can use submitted originals. Standard learning still requires publication. A family cannot change scope across revisions. The 124 assessment families remain reserved for drives.

@@ -25,7 +25,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-it.each(['/dashboard', '/profile', '/onboarding', '/logout', '/assessment', '/assessment/abc', '/assessment/abc/diagnosis'])('guards %s before showing private content', async path => {
+it.each(['/dashboard', '/profile', '/onboarding', '/logout', '/assessment', '/assessment/abc', '/assessment/abc/diagnosis', '/preparation', '/preparation/abc'])('guards %s before showing private content', async path => {
   request.mockResolvedValueOnce(failure(401, 'unauthorized'))
   open(path)
   expect(screen.getByRole('status').textContent).toContain('Restoring')
@@ -83,4 +83,19 @@ it('reports an unavailable drive without retrying a rejected target write', asyn
   expect(path).toBe('/api/v1/target')
   expect(options.headers.get('X-CSRF-Token')).toBe(csrf)
   expect(options.credentials).toBe('same-origin')
+})
+
+it('handles stale preparation revisions without retrying a rejected plan', async () => {
+  const { preparation } = await import('./preparationApi')
+  const csrf = crypto.randomUUID()
+  const id = crypto.randomUUID()
+  request.mockResolvedValueOnce(failure(409, 'plan_conflict'))
+  await expect(preparation.accept(id, 1, 20, [crypto.randomUUID()], csrf)).rejects.toMatchObject({
+    code: 'plan_conflict', message: expect.stringContaining('Refresh'),
+  })
+  expect(request).toHaveBeenCalledTimes(1)
+  const [path, options] = request.mock.calls[0]
+  expect(path).toBe('/api/v1/preparation/' + id)
+  expect(options.headers.get('X-CSRF-Token')).toBe(csrf)
+  expect(options.body).not.toContain(csrf)
 })

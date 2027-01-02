@@ -236,6 +236,8 @@ nav span svg:last-child { margin-left: auto; width: .85em; color: #605e4a }
 .progress, .mentor { min-height: 15.55cqw; font-size: max(16px,1.55cqw) }
 .books { width: 42%; margin-right: 4%; flex-shrink: 0 }
 .progress > div { margin-top: 1.6cqw }
+.progress-links { display: grid; gap: 8px; padding-left: 16px }
+.progress-links .guide-link { margin-top: 0 }
 .progress p { border-left: 1px solid #cabea5; flex: 1; text-align: center; padding: .9em 0 .9em 1em }
 .mentor { background: linear-gradient(130deg,#f8efe1,#fffaf3 50%,#f1e1c9); gap: 1.7cqw; justify-content: center }
 .mentor h2 { font-size: max(21px,2.16cqw); margin-bottom: .4em }
